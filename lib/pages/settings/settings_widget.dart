@@ -309,7 +309,9 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                         children: [
                                           AuthUserStreamWidget(
                                             builder: (context) => Text(
-                                              currentUserDisplayName,
+                                              valueOrDefault(
+                                                  currentUserDocument?.name,
+                                                  ''),
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .titleLarge

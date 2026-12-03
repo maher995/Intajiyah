@@ -354,41 +354,37 @@ class _FocusSessionWidgetState extends State<FocusSessionWidget> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Stack(
-                        children: [
-                          Align(
-                            alignment: AlignmentDirectional(0.0, 0.0),
-                            child: Padding(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                  0.0, 200.0, 0.0, 0.0),
-                              child: Text(
-                                valueOrDefault<String>(
-                                  functions.formatTime(_model.secondsLeft),
-                                  '0',
-                                ),
-                                style: FlutterFlowTheme.of(context)
-                                    .displayMedium
-                                    .override(
-                                      font: GoogleFonts.interTight(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .displayMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .displayMedium
-                                            .fontStyle,
-                                      ),
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .displayMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .displayMedium
-                                          .fontStyle,
-                                    ),
-                              ),
+                      Align(
+                        alignment: AlignmentDirectional(0.0, 0.0),
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                              0.0, 200.0, 0.0, 0.0),
+                          child: Text(
+                            valueOrDefault<String>(
+                              functions.formatTime(_model.secondsLeft),
+                              '0',
                             ),
+                            style: FlutterFlowTheme.of(context)
+                                .displayMedium
+                                .override(
+                                  font: GoogleFonts.interTight(
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .displayMedium
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .displayMedium
+                                        .fontStyle,
+                                  ),
+                                  letterSpacing: 0.0,
+                                  fontWeight: FlutterFlowTheme.of(context)
+                                      .displayMedium
+                                      .fontWeight,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .displayMedium
+                                      .fontStyle,
+                                ),
                           ),
-                        ],
+                        ),
                       ),
                       Align(
                         alignment: AlignmentDirectional(0.0, 0.0),
@@ -476,6 +472,11 @@ class _FocusSessionWidgetState extends State<FocusSessionWidget> {
                                                             .workMinutes);
                                                 safeSetState(() {});
                                               } else {
+                                                FFAppState().completedSessions =
+                                                    FFAppState()
+                                                            .completedSessions +
+                                                        1;
+                                                safeSetState(() {});
                                                 _model.isBreak = true;
                                                 safeSetState(() {});
                                                 _model.secondsLeft =
@@ -576,62 +577,25 @@ class _FocusSessionWidgetState extends State<FocusSessionWidget> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  InkWell(
-                                    splashColor: Colors.transparent,
-                                    focusColor: Colors.transparent,
-                                    hoverColor: Colors.transparent,
-                                    highlightColor: Colors.transparent,
-                                    onTap: () async {
-                                      _model.focusTick?.cancel();
-                                      _model.isBreak = false;
-                                      safeSetState(() {});
-                                      _model.isRunning = false;
-                                      safeSetState(() {});
-                                      _model.secondsLeft =
-                                          functions.minutesToSeconds(
-                                              FFAppState().workMinutes);
-                                      safeSetState(() {});
-                                    },
-                                    child: Container(
-                                      width: 70.0,
-                                      height: 70.0,
-                                      decoration: BoxDecoration(
-                                        color: _model.isBreak == false
-                                            ? FlutterFlowTheme.of(context)
-                                                .primary
-                                            : FlutterFlowTheme.of(context)
-                                                .secondaryBackground,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Padding(
-                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                            10.0, 25.0, 0.0, 0.0),
-                                        child: Text(
-                                          '${FFAppState().workMinutes.toString()} min',
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color: _model.isBreak == false
-                                                    ? FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryBackground
-                                                    : FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
-                                                fontSize: 16.0,
-                                                letterSpacing: 0.0,
+                                  Container(
+                                    width: 70.0,
+                                    height: 70.0,
+                                    decoration: BoxDecoration(
+                                      color: _model.isBreak == false
+                                          ? FlutterFlowTheme.of(context).primary
+                                          : FlutterFlowTheme.of(context)
+                                              .secondaryBackground,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                          10.0, 25.0, 0.0, 0.0),
+                                      child: Text(
+                                        '${FFAppState().workMinutes.toString()} min',
+                                        style: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .override(
+                                              font: GoogleFonts.inter(
                                                 fontWeight:
                                                     FlutterFlowTheme.of(context)
                                                         .bodyMedium
@@ -641,66 +605,44 @@ class _FocusSessionWidgetState extends State<FocusSessionWidget> {
                                                         .bodyMedium
                                                         .fontStyle,
                                               ),
-                                        ),
+                                              color: _model.isBreak == false
+                                                  ? FlutterFlowTheme.of(context)
+                                                      .secondaryBackground
+                                                  : FlutterFlowTheme.of(context)
+                                                      .primaryText,
+                                              fontSize: 16.0,
+                                              letterSpacing: 0.0,
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontStyle,
+                                            ),
                                       ),
                                     ),
                                   ),
-                                  InkWell(
-                                    splashColor: Colors.transparent,
-                                    focusColor: Colors.transparent,
-                                    hoverColor: Colors.transparent,
-                                    highlightColor: Colors.transparent,
-                                    onTap: () async {
-                                      _model.focusTick?.cancel();
-                                      _model.isBreak = true;
-                                      safeSetState(() {});
-                                      _model.isRunning = false;
-                                      safeSetState(() {});
-                                      _model.secondsLeft =
-                                          functions.minutesToSeconds(
-                                              FFAppState().breakMinutes);
-                                      safeSetState(() {});
-                                    },
-                                    child: Container(
-                                      width: 70.0,
-                                      height: 70.0,
-                                      decoration: BoxDecoration(
-                                        color: _model.isBreak == true
-                                            ? FlutterFlowTheme.of(context)
-                                                .primary
-                                            : FlutterFlowTheme.of(context)
-                                                .secondaryBackground,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Padding(
-                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                            12.0, 25.0, 0.0, 0.0),
-                                        child: Text(
-                                          '${FFAppState().breakMinutes.toString()} min',
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color: _model.isBreak == true
-                                                    ? FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryBackground
-                                                    : FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
-                                                fontSize: 16.0,
-                                                letterSpacing: 0.0,
+                                  Container(
+                                    width: 70.0,
+                                    height: 70.0,
+                                    decoration: BoxDecoration(
+                                      color: _model.isBreak == true
+                                          ? FlutterFlowTheme.of(context).primary
+                                          : FlutterFlowTheme.of(context)
+                                              .secondaryBackground,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                          12.0, 25.0, 0.0, 0.0),
+                                      child: Text(
+                                        '${FFAppState().breakMinutes.toString()} min',
+                                        style: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .override(
+                                              font: GoogleFonts.inter(
                                                 fontWeight:
                                                     FlutterFlowTheme.of(context)
                                                         .bodyMedium
@@ -710,7 +652,22 @@ class _FocusSessionWidgetState extends State<FocusSessionWidget> {
                                                         .bodyMedium
                                                         .fontStyle,
                                               ),
-                                        ),
+                                              color: _model.isBreak == true
+                                                  ? FlutterFlowTheme.of(context)
+                                                      .secondaryBackground
+                                                  : FlutterFlowTheme.of(context)
+                                                      .primaryText,
+                                              fontSize: 16.0,
+                                              letterSpacing: 0.0,
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontStyle,
+                                            ),
                                       ),
                                     ),
                                   ),
@@ -732,7 +689,14 @@ class _FocusSessionWidgetState extends State<FocusSessionWidget> {
                                   padding: EdgeInsets.all(24.0),
                                   child: Container(
                                     child: Text(
-                                      'Stay focused and avoid distractions. You\'re doing great! 🎯',
+                                      _model.isBreak == true
+                                          ? 'You have finished ${formatNumber(
+                                              FFAppState().completedSessions,
+                                              formatType: FormatType.custom,
+                                              format: '0',
+                                              locale: '',
+                                            )} focus session, time to rest!'
+                                          : 'Stay focused and avoid distractions. You\'re doing great! 🎉',
                                       textAlign: TextAlign.center,
                                       style: FlutterFlowTheme.of(context)
                                           .bodySmall

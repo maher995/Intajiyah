@@ -8,6 +8,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'habit_card_model.dart';
 export 'habit_card_model.dart';
@@ -27,8 +28,7 @@ class HabitCardWidget extends StatefulWidget {
         this.emoji = emoji ?? '',
         this.title = title ?? 'Morning Exercise',
         this.streak = streak ?? '7 day streak',
-        this.schedule = schedule ??
-            'daily ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ Mon, Tue, Wed, Thu, Fri, Sat, Sun',
+        this.schedule = schedule ?? 'Daily',
         this.completionToday = completionToday ?? false;
 
   final bool completed;
@@ -57,6 +57,18 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => HabitCardModel());
+
+    // On component load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      _model.todayDone = widget.completionToday;
+      safeSetState(() {});
+      _model.weekCompletedDays = await actions.getWeekCompletedDays(
+        widget.habitRef!.id,
+        currentUserUid,
+      );
+      _model.completedDays = _model.weekCompletedDays!.toList().cast<String>();
+      safeSetState(() {});
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -105,8 +117,8 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
             : null;
 
         return Opacity(
-          opacity: !widget.selectedDays!
-                  .contains(dateTimeFormat("EEE", getCurrentTimestamp))
+          opacity: !functions.isDayScheduled(
+                  functions.getTodayAbbrev(), widget.selectedDays?.toList())
               ? 0.62
               : (widget.completionToday ? 0.82 : 1.0),
           child: Builder(
@@ -174,9 +186,9 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                 color: Colors.white,
                                 size: 16.0,
                               ),
-                              onPressed: !widget.selectedDays!.contains(
-                                      dateTimeFormat(
-                                          "EEE", getCurrentTimestamp))
+                              onPressed: !functions.isDayScheduled(
+                                      functions.getTodayAbbrev(),
+                                      widget.selectedDays?.toList())
                                   ? null
                                   : () async {
                                       if (!_model.completionUpdating!) {
@@ -188,6 +200,28 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                           currentUserUid,
                                           getCurrentTimestamp,
                                         );
+                                        _model.weekCompletedDays2 =
+                                            await actions.getWeekCompletedDays(
+                                          widget.habitRef!.id,
+                                          currentUserUid,
+                                        );
+                                        _model.completedDays = _model
+                                            .weekCompletedDays2!
+                                            .toList()
+                                            .cast<String>();
+                                        safeSetState(() {});
+                                        if ((_model.completionResult == '') ||
+                                            (_model.completionResult ==
+                                                'milestone:3') ||
+                                            (_model.completionResult ==
+                                                'milestone:7') ||
+                                            (_model.completionResult ==
+                                                'milestone:14') ||
+                                            (_model.completionResult ==
+                                                'milestone:30')) {
+                                          _model.todayDone = !_model.todayDone!;
+                                          safeSetState(() {});
+                                        }
                                         _model.completionOverrideSet = false;
                                         safeSetState(() {});
                                         _model.completedLocally = false;
@@ -370,10 +404,11 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                         .titleMedium
                                                         .fontStyle,
                                               ),
-                                              color: !widget.selectedDays!
-                                                          .contains(dateTimeFormat(
-                                                              "EEE",
-                                                              getCurrentTimestamp)) ||
+                                              color: !functions.isDayScheduled(
+                                                          functions
+                                                              .getTodayAbbrev(),
+                                                          widget.selectedDays
+                                                              ?.toList()) ||
                                                       widget.completionToday
                                                   ? FlutterFlowTheme.of(context)
                                                       .secondaryText
@@ -399,11 +434,11 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
                                     children: [
-                                      if (!widget.selectedDays!.contains(
-                                          dateTimeFormat(
-                                              "EEE", getCurrentTimestamp)))
+                                      if (!functions.isDayScheduled(
+                                          functions.getTodayAbbrev(),
+                                          widget.selectedDays?.toList()))
                                         Text(
-                                          'Available on ${widget.selectedDays?.firstOrNull}',
+                                          'Available on ${functions.nextAvailableDay(widget.selectedDays?.toList())}',
                                           style: FlutterFlowTheme.of(context)
                                               .bodySmall
                                               .override(
@@ -624,26 +659,12 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                     true)
                                                   Container(
                                                     decoration: BoxDecoration(
-                                                      color: (((List<String>
-                                                                      a0) {
-                                                                    return a0
-                                                                        .indexOf(
-                                                                            'Sun');
-                                                                  }(widget
-                                                                      .selectedDays!
-                                                                      .toList())) <
-                                                                  valueOrDefault<
-                                                                      int>(
-                                                                    containerStreaksRecord
-                                                                        ?.currentCount,
-                                                                    0,
-                                                                  )) ||
-                                                              ((dateTimeFormat(
-                                                                          "E",
-                                                                          getCurrentTimestamp) ==
-                                                                      'Sun') &&
-                                                                  widget
-                                                                      .completionToday)
+                                                      color: functions.isDayDone(
+                                                              'Sun',
+                                                              _model.todayDone!,
+                                                              _model
+                                                                  .completedDays
+                                                                  .toList())
                                                           ? FlutterFlowTheme.of(
                                                                   context)
                                                               .primary
@@ -654,26 +675,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                           BorderRadius.circular(
                                                               12.0),
                                                       border: Border.all(
-                                                        color: (((List<String>
-                                                                        a0) {
-                                                                      return a0
-                                                                          .indexOf(
-                                                                              'Sun');
-                                                                    }(widget
-                                                                        .selectedDays!
-                                                                        .toList())) <
-                                                                    valueOrDefault<
-                                                                        int>(
-                                                                      containerStreaksRecord
-                                                                          ?.currentCount,
-                                                                      0,
-                                                                    )) ||
-                                                                ((dateTimeFormat(
-                                                                            "E",
-                                                                            getCurrentTimestamp) ==
-                                                                        'Sun') &&
-                                                                    widget
-                                                                        .completionToday)
+                                                        color: functions.isDayDone(
+                                                                'Sun',
+                                                                _model
+                                                                    .todayDone!,
+                                                                _model
+                                                                    .completedDays
+                                                                    .toList())
                                                             ? FlutterFlowTheme
                                                                     .of(context)
                                                                 .primary
@@ -707,24 +715,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                 .alphabetic,
                                                         children: [
                                                           Text(
-                                                            (((List<String>
-                                                                            a0) {
-                                                                          return a0
-                                                                              .indexOf('Sun');
-                                                                        }(widget
-                                                                            .selectedDays!
-                                                                            .toList())) <
-                                                                        valueOrDefault<
-                                                                            int>(
-                                                                          containerStreaksRecord
-                                                                              ?.currentCount,
-                                                                          0,
-                                                                        )) ||
-                                                                    ((dateTimeFormat("E",
-                                                                                getCurrentTimestamp) ==
-                                                                            'Sun') &&
-                                                                        widget
-                                                                            .completionToday)
+                                                            functions.isDayDone(
+                                                                    'Sun',
+                                                                    _model
+                                                                        .todayDone!,
+                                                                    _model
+                                                                        .completedDays
+                                                                        .toList())
                                                                 ? '☑'
                                                                 : '☐',
                                                             style: FlutterFlowTheme
@@ -743,28 +740,19 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Sun');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Sun') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Sun',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
-                                                                      : (dateTimeFormat("E", getCurrentTimestamp) ==
-                                                                              'Sun'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .primary
-                                                                          : FlutterFlowTheme.of(context)
-                                                                              .secondaryText),
+                                                                      : FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .secondaryText,
                                                                   letterSpacing:
                                                                       0.0,
                                                                   fontWeight: FlutterFlowTheme.of(
@@ -795,19 +783,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Sun');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Sun') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Sun',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
@@ -836,26 +818,12 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                     true)
                                                   Container(
                                                     decoration: BoxDecoration(
-                                                      color: (((List<String>
-                                                                      a0) {
-                                                                    return a0
-                                                                        .indexOf(
-                                                                            'Mon');
-                                                                  }(widget
-                                                                      .selectedDays!
-                                                                      .toList())) <
-                                                                  valueOrDefault<
-                                                                      int>(
-                                                                    containerStreaksRecord
-                                                                        ?.currentCount,
-                                                                    0,
-                                                                  )) ||
-                                                              ((dateTimeFormat(
-                                                                          "E",
-                                                                          getCurrentTimestamp) ==
-                                                                      'Mon') &&
-                                                                  widget
-                                                                      .completionToday)
+                                                      color: functions.isDayDone(
+                                                              'Mon',
+                                                              _model.todayDone!,
+                                                              _model
+                                                                  .completedDays
+                                                                  .toList())
                                                           ? FlutterFlowTheme.of(
                                                                   context)
                                                               .primary
@@ -866,26 +834,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                           BorderRadius.circular(
                                                               12.0),
                                                       border: Border.all(
-                                                        color: (((List<String>
-                                                                        a0) {
-                                                                      return a0
-                                                                          .indexOf(
-                                                                              'Mon');
-                                                                    }(widget
-                                                                        .selectedDays!
-                                                                        .toList())) <
-                                                                    valueOrDefault<
-                                                                        int>(
-                                                                      containerStreaksRecord
-                                                                          ?.currentCount,
-                                                                      0,
-                                                                    )) ||
-                                                                ((dateTimeFormat(
-                                                                            "E",
-                                                                            getCurrentTimestamp) ==
-                                                                        'Mon') &&
-                                                                    widget
-                                                                        .completionToday)
+                                                        color: functions.isDayDone(
+                                                                'Mon',
+                                                                _model
+                                                                    .todayDone!,
+                                                                _model
+                                                                    .completedDays
+                                                                    .toList())
                                                             ? FlutterFlowTheme
                                                                     .of(context)
                                                                 .primary
@@ -919,24 +874,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                 .alphabetic,
                                                         children: [
                                                           Text(
-                                                            (((List<String>
-                                                                            a0) {
-                                                                          return a0
-                                                                              .indexOf('Mon');
-                                                                        }(widget
-                                                                            .selectedDays!
-                                                                            .toList())) <
-                                                                        valueOrDefault<
-                                                                            int>(
-                                                                          containerStreaksRecord
-                                                                              ?.currentCount,
-                                                                          0,
-                                                                        )) ||
-                                                                    ((dateTimeFormat("E",
-                                                                                getCurrentTimestamp) ==
-                                                                            'Mon') &&
-                                                                        widget
-                                                                            .completionToday)
+                                                            functions.isDayDone(
+                                                                    'Mon',
+                                                                    _model
+                                                                        .todayDone!,
+                                                                    _model
+                                                                        .completedDays
+                                                                        .toList())
                                                                 ? '☑'
                                                                 : '☐',
                                                             style: FlutterFlowTheme
@@ -955,28 +899,19 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Mon');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Mon') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Mon',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
-                                                                      : (dateTimeFormat("E", getCurrentTimestamp) ==
-                                                                              'Mon'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .primary
-                                                                          : FlutterFlowTheme.of(context)
-                                                                              .secondaryText),
+                                                                      : FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .secondaryText,
                                                                   letterSpacing:
                                                                       0.0,
                                                                   fontWeight: FlutterFlowTheme.of(
@@ -1007,19 +942,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Mon');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Mon') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Mon',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
@@ -1048,26 +977,12 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                     true)
                                                   Container(
                                                     decoration: BoxDecoration(
-                                                      color: (((List<String>
-                                                                      a0) {
-                                                                    return a0
-                                                                        .indexOf(
-                                                                            'Tue');
-                                                                  }(widget
-                                                                      .selectedDays!
-                                                                      .toList())) <
-                                                                  valueOrDefault<
-                                                                      int>(
-                                                                    containerStreaksRecord
-                                                                        ?.currentCount,
-                                                                    0,
-                                                                  )) ||
-                                                              ((dateTimeFormat(
-                                                                          "E",
-                                                                          getCurrentTimestamp) ==
-                                                                      'Tue') &&
-                                                                  widget
-                                                                      .completionToday)
+                                                      color: functions.isDayDone(
+                                                              'Tue',
+                                                              _model.todayDone!,
+                                                              _model
+                                                                  .completedDays
+                                                                  .toList())
                                                           ? FlutterFlowTheme.of(
                                                                   context)
                                                               .primary
@@ -1078,26 +993,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                           BorderRadius.circular(
                                                               12.0),
                                                       border: Border.all(
-                                                        color: (((List<String>
-                                                                        a0) {
-                                                                      return a0
-                                                                          .indexOf(
-                                                                              'Tue');
-                                                                    }(widget
-                                                                        .selectedDays!
-                                                                        .toList())) <
-                                                                    valueOrDefault<
-                                                                        int>(
-                                                                      containerStreaksRecord
-                                                                          ?.currentCount,
-                                                                      0,
-                                                                    )) ||
-                                                                ((dateTimeFormat(
-                                                                            "E",
-                                                                            getCurrentTimestamp) ==
-                                                                        'Tue') &&
-                                                                    widget
-                                                                        .completionToday)
+                                                        color: functions.isDayDone(
+                                                                'Tue',
+                                                                _model
+                                                                    .todayDone!,
+                                                                _model
+                                                                    .completedDays
+                                                                    .toList())
                                                             ? FlutterFlowTheme
                                                                     .of(context)
                                                                 .primary
@@ -1131,24 +1033,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                 .alphabetic,
                                                         children: [
                                                           Text(
-                                                            (((List<String>
-                                                                            a0) {
-                                                                          return a0
-                                                                              .indexOf('Tue');
-                                                                        }(widget
-                                                                            .selectedDays!
-                                                                            .toList())) <
-                                                                        valueOrDefault<
-                                                                            int>(
-                                                                          containerStreaksRecord
-                                                                              ?.currentCount,
-                                                                          0,
-                                                                        )) ||
-                                                                    ((dateTimeFormat("E",
-                                                                                getCurrentTimestamp) ==
-                                                                            'Tue') &&
-                                                                        widget
-                                                                            .completionToday)
+                                                            functions.isDayDone(
+                                                                    'Tue',
+                                                                    _model
+                                                                        .todayDone!,
+                                                                    _model
+                                                                        .completedDays
+                                                                        .toList())
                                                                 ? '☑'
                                                                 : '☐',
                                                             style: FlutterFlowTheme
@@ -1167,28 +1058,19 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Tue');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Tue') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Tue',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
-                                                                      : (dateTimeFormat("E", getCurrentTimestamp) ==
-                                                                              'Tue'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .primary
-                                                                          : FlutterFlowTheme.of(context)
-                                                                              .secondaryText),
+                                                                      : FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .secondaryText,
                                                                   letterSpacing:
                                                                       0.0,
                                                                   fontWeight: FlutterFlowTheme.of(
@@ -1219,19 +1101,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Tue');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Tue') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Tue',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
@@ -1260,26 +1136,12 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                     true)
                                                   Container(
                                                     decoration: BoxDecoration(
-                                                      color: (((List<String>
-                                                                      a0) {
-                                                                    return a0
-                                                                        .indexOf(
-                                                                            'Wed');
-                                                                  }(widget
-                                                                      .selectedDays!
-                                                                      .toList())) <
-                                                                  valueOrDefault<
-                                                                      int>(
-                                                                    containerStreaksRecord
-                                                                        ?.currentCount,
-                                                                    0,
-                                                                  )) ||
-                                                              ((dateTimeFormat(
-                                                                          "E",
-                                                                          getCurrentTimestamp) ==
-                                                                      'Wed') &&
-                                                                  widget
-                                                                      .completionToday)
+                                                      color: functions.isDayDone(
+                                                              'Wed',
+                                                              _model.todayDone!,
+                                                              _model
+                                                                  .completedDays
+                                                                  .toList())
                                                           ? FlutterFlowTheme.of(
                                                                   context)
                                                               .primary
@@ -1290,26 +1152,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                           BorderRadius.circular(
                                                               12.0),
                                                       border: Border.all(
-                                                        color: (((List<String>
-                                                                        a0) {
-                                                                      return a0
-                                                                          .indexOf(
-                                                                              'Wed');
-                                                                    }(widget
-                                                                        .selectedDays!
-                                                                        .toList())) <
-                                                                    valueOrDefault<
-                                                                        int>(
-                                                                      containerStreaksRecord
-                                                                          ?.currentCount,
-                                                                      0,
-                                                                    )) ||
-                                                                ((dateTimeFormat(
-                                                                            "E",
-                                                                            getCurrentTimestamp) ==
-                                                                        'Wed') &&
-                                                                    widget
-                                                                        .completionToday)
+                                                        color: functions.isDayDone(
+                                                                'Wed',
+                                                                _model
+                                                                    .todayDone!,
+                                                                _model
+                                                                    .completedDays
+                                                                    .toList())
                                                             ? FlutterFlowTheme
                                                                     .of(context)
                                                                 .primary
@@ -1343,24 +1192,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                 .alphabetic,
                                                         children: [
                                                           Text(
-                                                            (((List<String>
-                                                                            a0) {
-                                                                          return a0
-                                                                              .indexOf('Wed');
-                                                                        }(widget
-                                                                            .selectedDays!
-                                                                            .toList())) <
-                                                                        valueOrDefault<
-                                                                            int>(
-                                                                          containerStreaksRecord
-                                                                              ?.currentCount,
-                                                                          0,
-                                                                        )) ||
-                                                                    ((dateTimeFormat("E",
-                                                                                getCurrentTimestamp) ==
-                                                                            'Wed') &&
-                                                                        widget
-                                                                            .completionToday)
+                                                            functions.isDayDone(
+                                                                    'Wed',
+                                                                    _model
+                                                                        .todayDone!,
+                                                                    _model
+                                                                        .completedDays
+                                                                        .toList())
                                                                 ? '☑'
                                                                 : '☐',
                                                             style: FlutterFlowTheme
@@ -1379,28 +1217,19 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Wed');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Wed') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Wed',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
-                                                                      : (dateTimeFormat("E", getCurrentTimestamp) ==
-                                                                              'Wed'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .primary
-                                                                          : FlutterFlowTheme.of(context)
-                                                                              .secondaryText),
+                                                                      : FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .secondaryText,
                                                                   letterSpacing:
                                                                       0.0,
                                                                   fontWeight: FlutterFlowTheme.of(
@@ -1431,19 +1260,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Wed');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Wed') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Wed',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
@@ -1472,26 +1295,12 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                     true)
                                                   Container(
                                                     decoration: BoxDecoration(
-                                                      color: (((List<String>
-                                                                      a0) {
-                                                                    return a0
-                                                                        .indexOf(
-                                                                            'Thu');
-                                                                  }(widget
-                                                                      .selectedDays!
-                                                                      .toList())) <
-                                                                  valueOrDefault<
-                                                                      int>(
-                                                                    containerStreaksRecord
-                                                                        ?.currentCount,
-                                                                    0,
-                                                                  )) ||
-                                                              ((dateTimeFormat(
-                                                                          "E",
-                                                                          getCurrentTimestamp) ==
-                                                                      'Thu') &&
-                                                                  widget
-                                                                      .completionToday)
+                                                      color: functions.isDayDone(
+                                                              'Thu',
+                                                              _model.todayDone!,
+                                                              _model
+                                                                  .completedDays
+                                                                  .toList())
                                                           ? FlutterFlowTheme.of(
                                                                   context)
                                                               .primary
@@ -1502,26 +1311,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                           BorderRadius.circular(
                                                               12.0),
                                                       border: Border.all(
-                                                        color: (((List<String>
-                                                                        a0) {
-                                                                      return a0
-                                                                          .indexOf(
-                                                                              'Thu');
-                                                                    }(widget
-                                                                        .selectedDays!
-                                                                        .toList())) <
-                                                                    valueOrDefault<
-                                                                        int>(
-                                                                      containerStreaksRecord
-                                                                          ?.currentCount,
-                                                                      0,
-                                                                    )) ||
-                                                                ((dateTimeFormat(
-                                                                            "E",
-                                                                            getCurrentTimestamp) ==
-                                                                        'Thu') &&
-                                                                    widget
-                                                                        .completionToday)
+                                                        color: functions.isDayDone(
+                                                                'Thu',
+                                                                _model
+                                                                    .todayDone!,
+                                                                _model
+                                                                    .completedDays
+                                                                    .toList())
                                                             ? FlutterFlowTheme
                                                                     .of(context)
                                                                 .primary
@@ -1555,24 +1351,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                 .alphabetic,
                                                         children: [
                                                           Text(
-                                                            (((List<String>
-                                                                            a0) {
-                                                                          return a0
-                                                                              .indexOf('Thu');
-                                                                        }(widget
-                                                                            .selectedDays!
-                                                                            .toList())) <
-                                                                        valueOrDefault<
-                                                                            int>(
-                                                                          containerStreaksRecord
-                                                                              ?.currentCount,
-                                                                          0,
-                                                                        )) ||
-                                                                    ((dateTimeFormat("E",
-                                                                                getCurrentTimestamp) ==
-                                                                            'Thu') &&
-                                                                        widget
-                                                                            .completionToday)
+                                                            functions.isDayDone(
+                                                                    'Thu',
+                                                                    _model
+                                                                        .todayDone!,
+                                                                    _model
+                                                                        .completedDays
+                                                                        .toList())
                                                                 ? '☑'
                                                                 : '☐',
                                                             style: FlutterFlowTheme
@@ -1591,28 +1376,19 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Thu');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Thu') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Thu',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
-                                                                      : (dateTimeFormat("E", getCurrentTimestamp) ==
-                                                                              'Thu'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .primary
-                                                                          : FlutterFlowTheme.of(context)
-                                                                              .secondaryText),
+                                                                      : FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .secondaryText,
                                                                   letterSpacing:
                                                                       0.0,
                                                                   fontWeight: FlutterFlowTheme.of(
@@ -1643,19 +1419,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Thu');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Thu') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Thu',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
@@ -1684,26 +1454,12 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                     true)
                                                   Container(
                                                     decoration: BoxDecoration(
-                                                      color: (((List<String>
-                                                                      a0) {
-                                                                    return a0
-                                                                        .indexOf(
-                                                                            'Fri');
-                                                                  }(widget
-                                                                      .selectedDays!
-                                                                      .toList())) <
-                                                                  valueOrDefault<
-                                                                      int>(
-                                                                    containerStreaksRecord
-                                                                        ?.currentCount,
-                                                                    0,
-                                                                  )) ||
-                                                              ((dateTimeFormat(
-                                                                          "E",
-                                                                          getCurrentTimestamp) ==
-                                                                      'Fri') &&
-                                                                  widget
-                                                                      .completionToday)
+                                                      color: functions.isDayDone(
+                                                              'Fri',
+                                                              _model.todayDone!,
+                                                              _model
+                                                                  .completedDays
+                                                                  .toList())
                                                           ? FlutterFlowTheme.of(
                                                                   context)
                                                               .primary
@@ -1714,26 +1470,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                           BorderRadius.circular(
                                                               12.0),
                                                       border: Border.all(
-                                                        color: (((List<String>
-                                                                        a0) {
-                                                                      return a0
-                                                                          .indexOf(
-                                                                              'Fri');
-                                                                    }(widget
-                                                                        .selectedDays!
-                                                                        .toList())) <
-                                                                    valueOrDefault<
-                                                                        int>(
-                                                                      containerStreaksRecord
-                                                                          ?.currentCount,
-                                                                      0,
-                                                                    )) ||
-                                                                ((dateTimeFormat(
-                                                                            "E",
-                                                                            getCurrentTimestamp) ==
-                                                                        'Fri') &&
-                                                                    widget
-                                                                        .completionToday)
+                                                        color: functions.isDayDone(
+                                                                'Fri',
+                                                                _model
+                                                                    .todayDone!,
+                                                                _model
+                                                                    .completedDays
+                                                                    .toList())
                                                             ? FlutterFlowTheme
                                                                     .of(context)
                                                                 .primary
@@ -1767,24 +1510,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                 .alphabetic,
                                                         children: [
                                                           Text(
-                                                            (((List<String>
-                                                                            a0) {
-                                                                          return a0
-                                                                              .indexOf('Fri');
-                                                                        }(widget
-                                                                            .selectedDays!
-                                                                            .toList())) <
-                                                                        valueOrDefault<
-                                                                            int>(
-                                                                          containerStreaksRecord
-                                                                              ?.currentCount,
-                                                                          0,
-                                                                        )) ||
-                                                                    ((dateTimeFormat("E",
-                                                                                getCurrentTimestamp) ==
-                                                                            'Fri') &&
-                                                                        widget
-                                                                            .completionToday)
+                                                            functions.isDayDone(
+                                                                    'Fri',
+                                                                    _model
+                                                                        .todayDone!,
+                                                                    _model
+                                                                        .completedDays
+                                                                        .toList())
                                                                 ? '☑'
                                                                 : '☐',
                                                             style: FlutterFlowTheme
@@ -1803,28 +1535,19 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Fri');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Fri') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Fri',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
-                                                                      : (dateTimeFormat("E", getCurrentTimestamp) ==
-                                                                              'Fri'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .primary
-                                                                          : FlutterFlowTheme.of(context)
-                                                                              .secondaryText),
+                                                                      : FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .secondaryText,
                                                                   letterSpacing:
                                                                       0.0,
                                                                   fontWeight: FlutterFlowTheme.of(
@@ -1855,19 +1578,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Fri');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Fri') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Fri',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
@@ -1896,26 +1613,12 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                     true)
                                                   Container(
                                                     decoration: BoxDecoration(
-                                                      color: (((List<String>
-                                                                      a0) {
-                                                                    return a0
-                                                                        .indexOf(
-                                                                            'Sat');
-                                                                  }(widget
-                                                                      .selectedDays!
-                                                                      .toList())) <
-                                                                  valueOrDefault<
-                                                                      int>(
-                                                                    containerStreaksRecord
-                                                                        ?.currentCount,
-                                                                    0,
-                                                                  )) ||
-                                                              ((dateTimeFormat(
-                                                                          "E",
-                                                                          getCurrentTimestamp) ==
-                                                                      'Sat') &&
-                                                                  widget
-                                                                      .completionToday)
+                                                      color: functions.isDayDone(
+                                                              'Sat',
+                                                              _model.todayDone!,
+                                                              _model
+                                                                  .completedDays
+                                                                  .toList())
                                                           ? FlutterFlowTheme.of(
                                                                   context)
                                                               .primary
@@ -1926,26 +1629,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                           BorderRadius.circular(
                                                               12.0),
                                                       border: Border.all(
-                                                        color: (((List<String>
-                                                                        a0) {
-                                                                      return a0
-                                                                          .indexOf(
-                                                                              'Sat');
-                                                                    }(widget
-                                                                        .selectedDays!
-                                                                        .toList())) <
-                                                                    valueOrDefault<
-                                                                        int>(
-                                                                      containerStreaksRecord
-                                                                          ?.currentCount,
-                                                                      0,
-                                                                    )) ||
-                                                                ((dateTimeFormat(
-                                                                            "E",
-                                                                            getCurrentTimestamp) ==
-                                                                        'Sat') &&
-                                                                    widget
-                                                                        .completionToday)
+                                                        color: functions.isDayDone(
+                                                                'Sat',
+                                                                _model
+                                                                    .todayDone!,
+                                                                _model
+                                                                    .completedDays
+                                                                    .toList())
                                                             ? FlutterFlowTheme
                                                                     .of(context)
                                                                 .primary
@@ -1979,24 +1669,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                 .alphabetic,
                                                         children: [
                                                           Text(
-                                                            (((List<String>
-                                                                            a0) {
-                                                                          return a0
-                                                                              .indexOf('Sat');
-                                                                        }(widget
-                                                                            .selectedDays!
-                                                                            .toList())) <
-                                                                        valueOrDefault<
-                                                                            int>(
-                                                                          containerStreaksRecord
-                                                                              ?.currentCount,
-                                                                          0,
-                                                                        )) ||
-                                                                    ((dateTimeFormat("E",
-                                                                                getCurrentTimestamp) ==
-                                                                            'Sat') &&
-                                                                        widget
-                                                                            .completionToday)
+                                                            functions.isDayDone(
+                                                                    'Sat',
+                                                                    _model
+                                                                        .todayDone!,
+                                                                    _model
+                                                                        .completedDays
+                                                                        .toList())
                                                                 ? '☑'
                                                                 : '☐',
                                                             style: FlutterFlowTheme
@@ -2015,28 +1694,19 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Sat');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Sat') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Sat',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info
-                                                                      : (dateTimeFormat("E", getCurrentTimestamp) ==
-                                                                              'Sat'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .primary
-                                                                          : FlutterFlowTheme.of(context)
-                                                                              .secondaryText),
+                                                                      : FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .secondaryText,
                                                                   letterSpacing:
                                                                       0.0,
                                                                   fontWeight: FlutterFlowTheme.of(
@@ -2067,19 +1737,13 @@ class _HabitCardWidgetState extends State<HabitCardWidget> {
                                                                         .labelSmall
                                                                         .fontStyle,
                                                                   ),
-                                                                  color: (((List<String>
-                                                                                  a0) {
-                                                                                return a0.indexOf('Sat');
-                                                                              }(widget.selectedDays!
-                                                                                  .toList())) <
-                                                                              valueOrDefault<
-                                                                                  int>(
-                                                                                containerStreaksRecord?.currentCount,
-                                                                                0,
-                                                                              )) ||
-                                                                          ((dateTimeFormat("E", getCurrentTimestamp) == 'Sat') &&
-                                                                              widget
-                                                                                  .completionToday)
+                                                                  color: functions.isDayDone(
+                                                                          'Sat',
+                                                                          _model
+                                                                              .todayDone!,
+                                                                          _model
+                                                                              .completedDays
+                                                                              .toList())
                                                                       ? FlutterFlowTheme.of(
                                                                               context)
                                                                           .info

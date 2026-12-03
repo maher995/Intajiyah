@@ -293,9 +293,13 @@ class _CHangepasswordWidgetState extends State<CHangepasswordWidget> {
                                             .secondaryBackground,
                                         suffixIcon: InkWell(
                                           onTap: () async {
-                                            safeSetState(() => _model
-                                                    .passwordVisibility1 =
-                                                !_model.passwordVisibility1);
+                                            await ffTogglePasswordVisibility(
+                                              _model.textFieldFocusNode1,
+                                              _model.passwordTextController,
+                                              () => safeSetState(() => _model
+                                                      .passwordVisibility1 =
+                                                  !_model.passwordVisibility1),
+                                            );
                                           },
                                           focusNode: _model
                                               .textFieldPasswordVisibilityFocusNode1
@@ -440,9 +444,14 @@ class _CHangepasswordWidgetState extends State<CHangepasswordWidget> {
                                           .secondaryBackground,
                                       suffixIcon: InkWell(
                                         onTap: () async {
-                                          safeSetState(() =>
-                                              _model.passwordVisibility2 =
-                                                  !_model.passwordVisibility2);
+                                          await ffTogglePasswordVisibility(
+                                            _model.textFieldFocusNode2,
+                                            _model
+                                                .confirmPasswordTextController,
+                                            () => safeSetState(() => _model
+                                                    .passwordVisibility2 =
+                                                !_model.passwordVisibility2),
+                                          );
                                         },
                                         focusNode: _model
                                             .textFieldPasswordVisibilityFocusNode2

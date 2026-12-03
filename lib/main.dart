@@ -7,7 +7,6 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'auth/firebase_auth/firebase_user_provider.dart';
 import 'auth/firebase_auth/auth_util.dart';
 
-import 'backend/push_notifications/push_notifications_util.dart';
 import 'backend/firebase/firebase_config.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'flutter_flow/flutter_flow_util.dart';
@@ -71,14 +70,6 @@ class _MyAppState extends State<MyApp> {
   late Stream<BaseAuthUser> userStream;
 
   final authUserSub = authenticatedUserStream.listen((_) {});
-  final fcmTokenSub = fcmTokenUserStream.listen(
-    (_) {},
-    // Registering a token can fail for reasons outside the app's control (a
-    // browser without the Notification API, a revoked permission, a blocked
-    // cloud call). Swallow it here so it can't surface as an unhandled zone
-    // error and take down the app on login.
-    onError: (e) => print('Error registering FCM token: $e'),
-  );
 
   @override
   void initState() {
@@ -100,7 +91,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     authUserSub.cancel();
-    fcmTokenSub.cancel();
+
     super.dispose();
   }
 
@@ -210,7 +201,7 @@ class _NavBarPageState extends State<NavBarPage> {
                   color: currentIndex == 0
                       ? FlutterFlowTheme.of(context).primary
                       : FlutterFlowTheme.of(context).secondaryText,
-                  size: currentIndex == 0 ? 0.0 : 0.0,
+                  size: currentIndex == 0 ? 24.0 : 24.0,
                 ),
                 Text(
                   'Home',
@@ -234,7 +225,7 @@ class _NavBarPageState extends State<NavBarPage> {
                   color: currentIndex == 1
                       ? FlutterFlowTheme.of(context).primary
                       : FlutterFlowTheme.of(context).secondaryText,
-                  size: currentIndex == 1 ? 0.0 : 0.0,
+                  size: currentIndex == 1 ? 24.0 : 24.0,
                 ),
                 Text(
                   'Tasks',
@@ -260,7 +251,7 @@ class _NavBarPageState extends State<NavBarPage> {
                   color: currentIndex == 2
                       ? FlutterFlowTheme.of(context).primary
                       : FlutterFlowTheme.of(context).secondaryText,
-                  size: currentIndex == 2 ? 0.0 : 0.0,
+                  size: currentIndex == 2 ? 24.0 : 24.0,
                 ),
                 Text(
                   'Analytics',
@@ -284,7 +275,7 @@ class _NavBarPageState extends State<NavBarPage> {
                   color: currentIndex == 3
                       ? FlutterFlowTheme.of(context).primary
                       : FlutterFlowTheme.of(context).secondaryText,
-                  size: currentIndex == 3 ? 0.0 : 0.0,
+                  size: currentIndex == 3 ? 24.0 : 24.0,
                 ),
                 Text(
                   'Journal',
@@ -310,7 +301,7 @@ class _NavBarPageState extends State<NavBarPage> {
                   color: currentIndex == 4
                       ? FlutterFlowTheme.of(context).primary
                       : FlutterFlowTheme.of(context).secondaryText,
-                  size: currentIndex == 4 ? 0.0 : 0.0,
+                  size: currentIndex == 4 ? 24.0 : 24.0,
                 ),
                 Text(
                   'settings',

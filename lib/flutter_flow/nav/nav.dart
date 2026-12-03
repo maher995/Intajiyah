@@ -6,8 +6,6 @@ import 'package:provider/provider.dart';
 
 import '/auth/base_auth_user_provider.dart';
 
-import '/backend/push_notifications/push_notifications_handler.dart'
-    show PushNotificationsHandler;
 import '/main.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -114,9 +112,9 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           builder: (context, params) => TaskCompletionWidget(),
         ),
         FFRoute(
-          name: ToBuildAPageWidget.routeName,
-          path: ToBuildAPageWidget.routePath,
-          builder: (context, params) => ToBuildAPageWidget(),
+          name: MoodTrackingWidget.routeName,
+          path: MoodTrackingWidget.routePath,
+          builder: (context, params) => MoodTrackingWidget(),
         ),
         FFRoute(
             name: LibraryWidget.routeName,
@@ -136,32 +134,10 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           ),
         ),
         FFRoute(
-          name: SignUpScreenWidget.routeName,
-          path: SignUpScreenWidget.routePath,
-          builder: (context, params) => SignUpScreenWidget(),
-        ),
-        FFRoute(
-          name: LoginScreenWidget.routeName,
-          path: LoginScreenWidget.routePath,
-          builder: (context, params) => LoginScreenWidget(),
-        ),
-        FFRoute(
-          name: SettingsWidget.routeName,
-          path: SettingsWidget.routePath,
-          builder: (context, params) => params.isEmpty
-              ? NavBarPage(initialPage: 'Settings')
-              : SettingsWidget(),
-        ),
-        FFRoute(
           name: TasksWidget.routeName,
           path: TasksWidget.routePath,
           builder: (context, params) =>
               params.isEmpty ? NavBarPage(initialPage: 'Tasks') : TasksWidget(),
-        ),
-        FFRoute(
-          name: MobileNamedEditprofilePageWidget.routeName,
-          path: MobileNamedEditprofilePageWidget.routePath,
-          builder: (context, params) => MobileNamedEditprofilePageWidget(),
         ),
         FFRoute(
           name: JournalArchiveWidget.routeName,
@@ -186,26 +162,12 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
                   page: AnalyticsMonthlyReportWidget(),
                 )),
         FFRoute(
-          name: HomePageWidget.routeName,
-          path: HomePageWidget.routePath,
-          builder: (context, params) => params.isEmpty
-              ? NavBarPage(initialPage: 'HomePage')
-              : HomePageWidget(),
-        ),
-        FFRoute(
           name: AnalyticsStaticsWidget.routeName,
           path: AnalyticsStaticsWidget.routePath,
           builder: (context, params) => params.isEmpty
               ? NavBarPage(initialPage: 'AnalyticsStatics')
               : AnalyticsStaticsWidget(),
         ),
-        FFRoute(
-            name: HabitsWidget.routeName,
-            path: HabitsWidget.routePath,
-            builder: (context, params) => NavBarPage(
-                  initialPage: '',
-                  page: HabitsWidget(),
-                )),
         FFRoute(
           name: AiAssistantWidget.routeName,
           path: AiAssistantWidget.routePath,
@@ -231,9 +193,50 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
                   page: FocusSessionWidget(),
                 )),
         FFRoute(
-          name: MoodTrackingWidget.routeName,
-          path: MoodTrackingWidget.routePath,
-          builder: (context, params) => MoodTrackingWidget(),
+          name: VerifyEmailPageWidget.routeName,
+          path: VerifyEmailPageWidget.routePath,
+          builder: (context, params) => VerifyEmailPageWidget(),
+        ),
+        FFRoute(
+          name: MobileNamedEditprofilePageWidget.routeName,
+          path: MobileNamedEditprofilePageWidget.routePath,
+          builder: (context, params) => MobileNamedEditprofilePageWidget(),
+        ),
+        FFRoute(
+          name: SignUpScreenWidget.routeName,
+          path: SignUpScreenWidget.routePath,
+          builder: (context, params) => SignUpScreenWidget(),
+        ),
+        FFRoute(
+          name: LoginScreenWidget.routeName,
+          path: LoginScreenWidget.routePath,
+          builder: (context, params) => LoginScreenWidget(),
+        ),
+        FFRoute(
+          name: SettingsWidget.routeName,
+          path: SettingsWidget.routePath,
+          builder: (context, params) => params.isEmpty
+              ? NavBarPage(initialPage: 'Settings')
+              : SettingsWidget(),
+        ),
+        FFRoute(
+            name: HabitsWidget.routeName,
+            path: HabitsWidget.routePath,
+            builder: (context, params) => NavBarPage(
+                  initialPage: '',
+                  page: HabitsWidget(),
+                )),
+        FFRoute(
+          name: ToBuildAPageWidget.routeName,
+          path: ToBuildAPageWidget.routePath,
+          builder: (context, params) => ToBuildAPageWidget(),
+        ),
+        FFRoute(
+          name: HomePageWidget.routeName,
+          path: HomePageWidget.routePath,
+          builder: (context, params) => params.isEmpty
+              ? NavBarPage(initialPage: 'HomePage')
+              : HomePageWidget(),
         )
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );
@@ -429,7 +432,7 @@ class FFRoute {
                     ),
                   ),
                 )
-              : PushNotificationsHandler(child: page);
+              : page;
 
           final transitionInfo = state.transitionInfo;
           return transitionInfo.hasTransition

@@ -21,10 +21,54 @@ class AnalyticsStaticsModel extends FlutterFlowModel<AnalyticsStaticsWidget> {
           int index, Function(EnergyLogsRecord) updateFn) =>
       lastWeekEnergyLogs[index] = updateFn(lastWeekEnergyLogs[index]);
 
+  String weeklyInsight = 'Analyzing your weekly productivity...';
+
+  bool isGeneratingWeeklyInsight = false;
+
+  List<TasksRecord> lastWeekTasks = [];
+  void addToLastWeekTasks(TasksRecord item) => lastWeekTasks.add(item);
+  void removeFromLastWeekTasks(TasksRecord item) => lastWeekTasks.remove(item);
+  void removeAtIndexFromLastWeekTasks(int index) =>
+      lastWeekTasks.removeAt(index);
+  void insertAtIndexInLastWeekTasks(int index, TasksRecord item) =>
+      lastWeekTasks.insert(index, item);
+  void updateLastWeekTasksAtIndex(int index, Function(TasksRecord) updateFn) =>
+      lastWeekTasks[index] = updateFn(lastWeekTasks[index]);
+
+  List<HabitsRecord> lastWeekHabits = [];
+  void addToLastWeekHabits(HabitsRecord item) => lastWeekHabits.add(item);
+  void removeFromLastWeekHabits(HabitsRecord item) =>
+      lastWeekHabits.remove(item);
+  void removeAtIndexFromLastWeekHabits(int index) =>
+      lastWeekHabits.removeAt(index);
+  void insertAtIndexInLastWeekHabits(int index, HabitsRecord item) =>
+      lastWeekHabits.insert(index, item);
+  void updateLastWeekHabitsAtIndex(
+          int index, Function(HabitsRecord) updateFn) =>
+      lastWeekHabits[index] = updateFn(lastWeekHabits[index]);
+
+  List<MoodLogsRecord> lastWeekMoodLogs = [];
+  void addToLastWeekMoodLogs(MoodLogsRecord item) => lastWeekMoodLogs.add(item);
+  void removeFromLastWeekMoodLogs(MoodLogsRecord item) =>
+      lastWeekMoodLogs.remove(item);
+  void removeAtIndexFromLastWeekMoodLogs(int index) =>
+      lastWeekMoodLogs.removeAt(index);
+  void insertAtIndexInLastWeekMoodLogs(int index, MoodLogsRecord item) =>
+      lastWeekMoodLogs.insert(index, item);
+  void updateLastWeekMoodLogsAtIndex(
+          int index, Function(MoodLogsRecord) updateFn) =>
+      lastWeekMoodLogs[index] = updateFn(lastWeekMoodLogs[index]);
+
+  double weeklyFocusHours = 0.0;
+
   ///  State fields for stateful widgets in this page.
 
   // Stores action output result for [Firestore Query - Query a collection] action in AnalyticsStatics widget.
   List<EnergyLogsRecord>? lastWeekEnergyResult;
+  // Stores action output result for [Firestore Query - Query a collection] action in AnalyticsStatics widget.
+  List<FocusSessionsRecord>? weeklyFocusSessions;
+  // Stores action output result for [Custom Action - generateWeeklyInsight] action in AnalyticsStatics widget.
+  String? weeklyInsightResult;
   // Model for StatCard.
   late StatCardModel statCardModel1;
   // Model for StatCard.

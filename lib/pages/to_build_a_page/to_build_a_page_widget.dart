@@ -1,9 +1,14 @@
+import '/auth/firebase_auth/auth_util.dart';
+import '/backend/backend.dart';
+import '/backend/schema/enums/enums.dart';
 import '/components/progress_metric_widget.dart';
 import '/components/task_item_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'to_build_a_page_model.dart';
@@ -62,6 +67,33 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => ToBuildAPageModel());
+
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      _model.activeTasks = await queryTasksRecordOnce(
+        queryBuilder: (tasksRecord) => tasksRecord
+            .where(
+              'user_id',
+              isEqualTo: currentUserUid,
+            )
+            .where(
+              'status',
+              isNotEqualTo: TaskStatus.completed.serialize(),
+            ),
+      );
+      _model.completedToday = await queryTasksRecordOnce(
+        queryBuilder: (tasksRecord) => tasksRecord
+            .where(
+              'user_id',
+              isEqualTo: currentUserUid,
+            )
+            .where(
+              'completed_at',
+              isGreaterThanOrEqualTo: functions.startOfToday(),
+            ),
+      );
+      safeSetState(() {});
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -282,7 +314,35 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
                                                         ),
                                               ),
                                               Text(
-                                                '6 of 8 tasks completed today',
+                                                '${valueOrDefault<String>(
+                                                  _model.completedToday
+                                                      ?.where(
+                                                          (e) => !e.isDeleted)
+                                                      .toList()
+                                                      .length
+                                                      .toString(),
+                                                  '0',
+                                                )} of ${valueOrDefault<String>(
+                                                  (valueOrDefault<int>(
+                                                            _model
+                                                                .completedToday
+                                                                ?.where((e) =>
+                                                                    !e.isDeleted)
+                                                                .toList()
+                                                                .length,
+                                                            0,
+                                                          ) +
+                                                          valueOrDefault<int>(
+                                                            _model.activeTasks
+                                                                ?.where((e) =>
+                                                                    !e.isDeleted)
+                                                                .toList()
+                                                                .length,
+                                                            0,
+                                                          ))
+                                                      .toString(),
+                                                  '0',
+                                                )} tasks completed today',
                                                 style: FlutterFlowTheme.of(
                                                         context)
                                                     .bodySmall
@@ -320,7 +380,32 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
                                             ].divide(SizedBox(height: 4.0)),
                                           ),
                                           Text(
-                                            '75%',
+                                            '${valueOrDefault<String>(
+                                              ((int var1, int var2) {
+                                                return (var1 + var2) == 0
+                                                    ? 0
+                                                    : ((var1 / (var1 + var2)) *
+                                                            100)
+                                                        .round();
+                                              }(
+                                                  valueOrDefault<int>(
+                                                    _model.completedToday
+                                                        ?.where(
+                                                            (e) => !e.isDeleted)
+                                                        .toList()
+                                                        .length,
+                                                    0,
+                                                  ),
+                                                  valueOrDefault<int>(
+                                                    _model.activeTasks
+                                                        ?.where(
+                                                            (e) => !e.isDeleted)
+                                                        .toList()
+                                                        .length,
+                                                    0,
+                                                  ))).toString(),
+                                              '0',
+                                            )}%',
                                             style: FlutterFlowTheme.of(context)
                                                 .titleMedium
                                                 .override(
@@ -348,7 +433,28 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
                                         ],
                                       ),
                                       LinearPercentIndicator(
-                                        percent: 0.75,
+                                        percent: valueOrDefault<double>(
+                                          (int var1, int var2) {
+                                            return (var1 + var2) == 0
+                                                ? 0.0
+                                                : var1 / (var1 + var2);
+                                          }(
+                                              valueOrDefault<int>(
+                                                _model.completedToday
+                                                    ?.where((e) => !e.isDeleted)
+                                                    .toList()
+                                                    .length,
+                                                0,
+                                              ),
+                                              valueOrDefault<int>(
+                                                _model.activeTasks
+                                                    ?.where((e) => !e.isDeleted)
+                                                    .toList()
+                                                    .length,
+                                                0,
+                                              )),
+                                          0.0,
+                                        ),
                                         lineHeight: 8.0,
                                         animation: true,
                                         animateFromLastPercent: true,
@@ -386,7 +492,14 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
                                       color:
                                           FlutterFlowTheme.of(context).primary,
                                       label: 'Remaining',
-                                      value: '4',
+                                      value: valueOrDefault<String>(
+                                        _model.activeTasks
+                                            ?.where((e) => !e.isDeleted)
+                                            .toList()
+                                            .length
+                                            .toString(),
+                                        '0',
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -405,7 +518,19 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
                                       color:
                                           FlutterFlowTheme.of(context).tertiary,
                                       label: 'Energy Used',
-                                      value: '120',
+                                      value: valueOrDefault<String>(
+                                        (valueOrDefault<int>(
+                                                  _model.completedToday
+                                                      ?.where(
+                                                          (e) => !e.isDeleted)
+                                                      .toList()
+                                                      .length,
+                                                  0,
+                                                ) *
+                                                20)
+                                            .toString(),
+                                        '0',
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -456,7 +581,14 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
                                   ),
                         ),
                         Text(
-                          '4 items remaining',
+                          '${valueOrDefault<String>(
+                            _model.activeTasks
+                                ?.where((e) => !e.isDeleted)
+                                .toList()
+                                .length
+                                .toString(),
+                            '0',
+                          )} items remaining',
                           style: FlutterFlowTheme.of(context)
                               .labelMedium
                               .override(
@@ -487,45 +619,34 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        wrapWithModel(
-                          model: _model.taskItemModel1,
-                          updateCallback: () => safeSetState(() {}),
-                          child: TaskItemWidget(
-                            isUrgent: true,
-                            title: 'Deep Work: UI Design',
-                            time: '09:00 AM - 11:00 AM',
-                            energy: '40',
-                          ),
-                        ),
-                        wrapWithModel(
-                          model: _model.taskItemModel2,
-                          updateCallback: () => safeSetState(() {}),
-                          child: TaskItemWidget(
-                            isUrgent: false,
-                            title: 'Review Energy Analytics',
-                            time: '01:30 PM',
-                            energy: '15',
-                          ),
-                        ),
-                        wrapWithModel(
-                          model: _model.taskItemModel3,
-                          updateCallback: () => safeSetState(() {}),
-                          child: TaskItemWidget(
-                            isUrgent: false,
-                            title: 'Team Sync: Sprint Plan',
-                            time: '03:00 PM',
-                            energy: '25',
-                          ),
-                        ),
-                        wrapWithModel(
-                          model: _model.taskItemModel4,
-                          updateCallback: () => safeSetState(() {}),
-                          child: TaskItemWidget(
-                            isUrgent: false,
-                            title: 'Documentation Update',
-                            time: '04:30 PM',
-                            energy: '10',
-                          ),
+                        Builder(
+                          builder: (context) {
+                            final taskItem = _model.activeTasks
+                                    ?.where((e) => !e.isDeleted)
+                                    .toList()
+                                    .toList() ??
+                                [];
+
+                            return Column(
+                              mainAxisSize: MainAxisSize.max,
+                              children: List.generate(taskItem.length,
+                                  (taskItemIndex) {
+                                final taskItemItem = taskItem[taskItemIndex];
+                                return TaskItemWidget(
+                                  key: Key(
+                                      'Key3jw_${taskItemIndex}_of_${taskItem.length}'),
+                                  isUrgent: taskItemItem.priority ==
+                                      TaskPriority.highFocus,
+                                  title: taskItemItem.title,
+                                  time: valueOrDefault<String>(
+                                    dateTimeFormat("jm", taskItemItem.dueDate),
+                                    '- - : - -',
+                                  ),
+                                  energy: taskItemItem.effortLevel?.name,
+                                );
+                              }),
+                            );
+                          },
                         ),
                       ].divide(SizedBox(height: 8.0)),
                     ),
@@ -572,102 +693,34 @@ class _ToBuildAPageWidgetState extends State<ToBuildAPageWidget> {
                                 ),
                               ],
                             ),
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Color(0x80FFFFFF),
-                                borderRadius: BorderRadius.circular(24.0),
-                                shape: BoxShape.rectangle,
-                                border: Border.all(
-                                  color: FlutterFlowTheme.of(context).alternate,
-                                  width: 1.0,
-                                ),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.all(16.0),
-                                child: Container(
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle_rounded,
-                                        color: FlutterFlowTheme.of(context)
-                                            .success,
-                                        size: 20.0,
-                                      ),
-                                      Expanded(
-                                        flex: 1,
-                                        child: Text(
-                                          'Morning Meditation',
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryText,
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                                decoration:
-                                                    TextDecoration.lineThrough,
-                                                lineHeight: 1.4,
-                                              ),
-                                        ),
-                                      ),
-                                      Text(
-                                        'Done',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.inter(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .success,
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(width: 16.0)),
-                                  ),
-                                ),
-                              ),
+                            Builder(
+                              builder: (context) {
+                                final completedItem = _model.completedToday
+                                        ?.where((e) => !e.isDeleted)
+                                        .toList()
+                                        .toList() ??
+                                    [];
+
+                                return Column(
+                                  mainAxisSize: MainAxisSize.max,
+                                  children: List.generate(completedItem.length,
+                                      (completedItemIndex) {
+                                    final completedItemItem =
+                                        completedItem[completedItemIndex];
+                                    return TaskItemWidget(
+                                      key: Key(
+                                          'Key3cd_${completedItemIndex}_of_${completedItem.length}'),
+                                      isUrgent: completedItemItem.priority ==
+                                          TaskPriority.highFocus,
+                                      title: completedItemItem.title,
+                                      time:
+                                          completedItemItem.dueDate?.toString(),
+                                      energy:
+                                          completedItemItem.effortLevel?.name,
+                                    );
+                                  }),
+                                );
+                              },
                             ),
                           ].divide(SizedBox(height: 16.0)),
                         ),

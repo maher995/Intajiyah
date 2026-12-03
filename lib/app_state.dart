@@ -28,6 +28,10 @@ class FFAppState extends ChangeNotifier {
     _safeInit(() {
       _breakMinutes = prefs.getInt('ff_breakMinutes') ?? _breakMinutes;
     });
+    _safeInit(() {
+      _askedNotifPermission =
+          prefs.getBool('ff_askedNotifPermission') ?? _askedNotifPermission;
+    });
   }
 
   void update(VoidCallback callback) {
@@ -84,6 +88,19 @@ class FFAppState extends ChangeNotifier {
   set breakMinutes(int value) {
     _breakMinutes = value;
     prefs.setInt('ff_breakMinutes', value);
+  }
+
+  bool _askedNotifPermission = false;
+  bool get askedNotifPermission => _askedNotifPermission;
+  set askedNotifPermission(bool value) {
+    _askedNotifPermission = value;
+    prefs.setBool('ff_askedNotifPermission', value);
+  }
+
+  int _completedSessions = 0;
+  int get completedSessions => _completedSessions;
+  set completedSessions(int value) {
+    _completedSessions = value;
   }
 }
 

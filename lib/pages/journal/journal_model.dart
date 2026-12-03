@@ -17,6 +17,8 @@ class JournalModel extends FlutterFlowModel<JournalWidget> {
 
   String? voiceTaskTest;
 
+  String aiInsight = 'Analyzing your productivity...';
+
   ///  State fields for stateful widgets in this page.
 
   // State field(s) for ChoiceChips widget.
@@ -49,6 +51,8 @@ class JournalModel extends FlutterFlowModel<JournalWidget> {
   late MoodButtonModel moodButtonModel4;
   // Model for MoodButton.
   late MoodButtonModel moodButtonModel5;
+  // Stores action output result for [Custom Action - generateJournalInsight] action in Text widget.
+  String? journalInsightResult;
   // Stores action output result for [Firestore Query - Query a collection] action in Button widget.
   int? completedTodayCount;
 

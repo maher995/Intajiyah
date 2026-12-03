@@ -1469,7 +1469,7 @@ class _JournalWidgetState extends State<JournalWidget> {
                                                                     .fontStyle,
                                                               ),
                                                           maxLines: 8,
-                                                          maxLength: 175,
+                                                          maxLength: 250,
                                                           maxLengthEnforcement:
                                                               MaxLengthEnforcement
                                                                   .enforced,
@@ -2277,13 +2277,49 @@ class _JournalWidgetState extends State<JournalWidget> {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Text(
-                                                  '💡',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font: GoogleFonts.inter(
+                                                InkWell(
+                                                  splashColor:
+                                                      Colors.transparent,
+                                                  focusColor:
+                                                      Colors.transparent,
+                                                  hoverColor:
+                                                      Colors.transparent,
+                                                  highlightColor:
+                                                      Colors.transparent,
+                                                  onTap: () async {
+                                                    _model.aiInsight =
+                                                        '✨ Generating your insight...';
+                                                    safeSetState(() {});
+                                                    _model.journalInsightResult =
+                                                        await actions
+                                                            .generateJournalInsight();
+                                                    _model.aiInsight = _model
+                                                        .journalInsightResult!;
+                                                    safeSetState(() {});
+
+                                                    safeSetState(() {});
+                                                  },
+                                                  child: Text(
+                                                    '💡',
+                                                    style: FlutterFlowTheme.of(
+                                                            context)
+                                                        .bodyMedium
+                                                        .override(
+                                                          font:
+                                                              GoogleFonts.inter(
+                                                            fontWeight:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontWeight,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontStyle,
+                                                          ),
+                                                          fontSize: 16.0,
+                                                          letterSpacing: 0.0,
                                                           fontWeight:
                                                               FlutterFlowTheme.of(
                                                                       context)
@@ -2294,21 +2330,9 @@ class _JournalWidgetState extends State<JournalWidget> {
                                                                       context)
                                                                   .bodyMedium
                                                                   .fontStyle,
+                                                          lineHeight: 1.4,
                                                         ),
-                                                        fontSize: 16.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                        lineHeight: 1.4,
-                                                      ),
+                                                  ),
                                                 ),
                                                 Expanded(
                                                   flex: 1,
@@ -2356,7 +2380,7 @@ class _JournalWidgetState extends State<JournalWidget> {
                                                                 ),
                                                       ),
                                                       Text(
-                                                        'Your energy peaks around 10 AM. Schedule high-focus tasks during this time for best results.',
+                                                        _model.aiInsight,
                                                         style:
                                                             FlutterFlowTheme.of(
                                                                     context)
@@ -2547,27 +2571,6 @@ class _JournalWidgetState extends State<JournalWidget> {
                                                                   .fontStyle,
                                                           lineHeight: 1.4,
                                                         ),
-                                              ),
-                                              Padding(
-                                                padding: EdgeInsetsDirectional
-                                                    .fromSTEB(
-                                                        150.0, 0.0, 0.0, 0.0),
-                                                child: FlutterFlowIconButton(
-                                                  borderRadius: 8.0,
-                                                  buttonSize: 40.0,
-                                                  icon: Icon(
-                                                    Icons.keyboard_arrow_right,
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
-                                                    size: 24.0,
-                                                  ),
-                                                  onPressed: () async {
-                                                    context.pushNamed(
-                                                        JournalArchiveWidget
-                                                            .routeName);
-                                                  },
-                                                ),
                                               ),
                                               Align(
                                                 alignment: AlignmentDirectional(

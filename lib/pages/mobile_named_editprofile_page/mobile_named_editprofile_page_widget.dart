@@ -12,6 +12,7 @@ import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'mobile_named_editprofile_page_model.dart';
 export 'mobile_named_editprofile_page_model.dart';
 
@@ -117,8 +118,7 @@ class _MobileNamedEditprofilePageWidgetState
           valueOrDefault(currentUserDocument?.dailyFocusTime, 0.0);
       _model.peakEnergyTime =
           valueOrDefault(currentUserDocument?.peakEnergyTime, '');
-      _model.pomodoroLength =
-          valueOrDefault(currentUserDocument?.pomodoroLength, '');
+      _model.selectedPomodoro = FFAppState().workMinutes;
       safeSetState(() {});
     });
 
@@ -134,6 +134,8 @@ class _MobileNamedEditprofilePageWidgetState
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -592,7 +594,10 @@ class _MobileNamedEditprofilePageWidgetState
                                                     AuthUserStreamWidget(
                                                       builder: (context) =>
                                                           Text(
-                                                        currentUserDisplayName,
+                                                        valueOrDefault(
+                                                            currentUserDocument
+                                                                ?.name,
+                                                            ''),
                                                         style:
                                                             FlutterFlowTheme.of(
                                                                     context)
@@ -1231,8 +1236,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                     children: [
                                                       FFButtonWidget(
                                                         onPressed: () async {
-                                                          _model.pomodoroLength =
-                                                              '15 min';
+                                                          _model.selectedPomodoro =
+                                                              15;
                                                           safeSetState(() {});
                                                         },
                                                         text: '15 min',
@@ -1254,8 +1259,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                                       0.0,
                                                                       0.0),
                                                           color: _model
-                                                                      .pomodoroLength ==
-                                                                  '15 min'
+                                                                      .selectedPomodoro ==
+                                                                  15
                                                               ? FlutterFlowTheme
                                                                       .of(
                                                                           context)
@@ -1279,8 +1284,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                                           .titleSmall
                                                                           .fontStyle,
                                                                     ),
-                                                                    color: _model.pomodoroLength ==
-                                                                            '15 min'
+                                                                    color: _model.selectedPomodoro ==
+                                                                            15
                                                                         ? FlutterFlowTheme.of(context)
                                                                             .secondaryBackground
                                                                         : FlutterFlowTheme.of(context)
@@ -1302,8 +1307,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                           borderSide:
                                                               BorderSide(
                                                             color: _model
-                                                                        .pomodoroLength ==
-                                                                    '15 min'
+                                                                        .selectedPomodoro ==
+                                                                    15
                                                                 ? FlutterFlowTheme.of(
                                                                         context)
                                                                     .primary
@@ -1319,8 +1324,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                       ),
                                                       FFButtonWidget(
                                                         onPressed: () async {
-                                                          _model.pomodoroLength =
-                                                              '25 min';
+                                                          _model.selectedPomodoro =
+                                                              25;
                                                           safeSetState(() {});
                                                         },
                                                         text: '25 min',
@@ -1342,8 +1347,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                                       0.0,
                                                                       0.0),
                                                           color: _model
-                                                                      .pomodoroLength ==
-                                                                  '25 min'
+                                                                      .selectedPomodoro ==
+                                                                  25
                                                               ? FlutterFlowTheme
                                                                       .of(
                                                                           context)
@@ -1367,8 +1372,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                                           .titleSmall
                                                                           .fontStyle,
                                                                     ),
-                                                                    color: _model.pomodoroLength ==
-                                                                            '25 min'
+                                                                    color: _model.selectedPomodoro ==
+                                                                            25
                                                                         ? FlutterFlowTheme.of(context)
                                                                             .secondaryBackground
                                                                         : FlutterFlowTheme.of(context)
@@ -1390,8 +1395,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                           borderSide:
                                                               BorderSide(
                                                             color: _model
-                                                                        .pomodoroLength ==
-                                                                    '25 min'
+                                                                        .selectedPomodoro ==
+                                                                    25
                                                                 ? FlutterFlowTheme.of(
                                                                         context)
                                                                     .primary
@@ -1407,8 +1412,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                       ),
                                                       FFButtonWidget(
                                                         onPressed: () async {
-                                                          _model.pomodoroLength =
-                                                              '45 min';
+                                                          _model.selectedPomodoro =
+                                                              45;
                                                           safeSetState(() {});
                                                         },
                                                         text: '45 min',
@@ -1430,8 +1435,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                                       0.0,
                                                                       0.0),
                                                           color: _model
-                                                                      .pomodoroLength ==
-                                                                  '45 min'
+                                                                      .selectedPomodoro ==
+                                                                  45
                                                               ? FlutterFlowTheme
                                                                       .of(
                                                                           context)
@@ -1455,8 +1460,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                                           .titleSmall
                                                                           .fontStyle,
                                                                     ),
-                                                                    color: _model.pomodoroLength ==
-                                                                            '45 min'
+                                                                    color: _model.selectedPomodoro ==
+                                                                            45
                                                                         ? FlutterFlowTheme.of(context)
                                                                             .secondaryBackground
                                                                         : FlutterFlowTheme.of(context)
@@ -1478,8 +1483,8 @@ class _MobileNamedEditprofilePageWidgetState
                                                           borderSide:
                                                               BorderSide(
                                                             color: _model
-                                                                        .pomodoroLength ==
-                                                                    '45 min'
+                                                                        .selectedPomodoro ==
+                                                                    45
                                                                 ? FlutterFlowTheme.of(
                                                                         context)
                                                                     .primary
@@ -1631,6 +1636,9 @@ class _MobileNamedEditprofilePageWidgetState
                                     opacity: 0.9,
                                     child: FFButtonWidget(
                                       onPressed: () async {
+                                        FFAppState().workMinutes =
+                                            _model.selectedPomodoro!;
+                                        safeSetState(() {});
                                         if (_model.newPhotoUrl != null &&
                                             _model.newPhotoUrl != '') {
                                           await currentUserReference!
@@ -1641,7 +1649,7 @@ class _MobileNamedEditprofilePageWidgetState
                                             peakEnergyTime:
                                                 _model.peakEnergyTime,
                                             pomodoroLength:
-                                                _model.pomodoroLength,
+                                                _model.selectedPomodoro,
                                             tasksPerDay: _model.tasksPerDay,
                                           ));
                                         } else {
@@ -1653,7 +1661,7 @@ class _MobileNamedEditprofilePageWidgetState
                                             peakEnergyTime:
                                                 _model.peakEnergyTime,
                                             pomodoroLength:
-                                                _model.pomodoroLength,
+                                                _model.selectedPomodoro,
                                           ));
                                         }
 

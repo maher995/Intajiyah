@@ -500,34 +500,37 @@ class _HabitsWidgetState extends State<HabitsWidget> {
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         floatingActionButton: Builder(
-          builder: (context) => FloatingActionButton(
-            onPressed: () async {
-              await showDialog(
-                context: context,
-                builder: (dialogContext) {
-                  return Dialog(
-                    elevation: 0,
-                    insetPadding: EdgeInsets.zero,
-                    backgroundColor: Colors.transparent,
-                    alignment: AlignmentDirectional(0.0, 0.0)
-                        .resolve(Directionality.of(context)),
-                    child: GestureDetector(
-                      onTap: () {
-                        FocusScope.of(dialogContext).unfocus();
-                        FocusManager.instance.primaryFocus?.unfocus();
-                      },
-                      child: AddHabitSheetWidget(),
-                    ),
-                  );
-                },
-              );
-            },
-            backgroundColor: FlutterFlowTheme.of(context).primary,
-            elevation: 6.0,
-            child: Icon(
-              Icons.add,
-              color: Colors.white,
-              size: 24.0,
+          builder: (context) => Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 100.0),
+            child: FloatingActionButton(
+              onPressed: () async {
+                await showDialog(
+                  context: context,
+                  builder: (dialogContext) {
+                    return Dialog(
+                      elevation: 0,
+                      insetPadding: EdgeInsets.zero,
+                      backgroundColor: Colors.transparent,
+                      alignment: AlignmentDirectional(0.0, 0.0)
+                          .resolve(Directionality.of(context)),
+                      child: GestureDetector(
+                        onTap: () {
+                          FocusScope.of(dialogContext).unfocus();
+                          FocusManager.instance.primaryFocus?.unfocus();
+                        },
+                        child: AddHabitSheetWidget(),
+                      ),
+                    );
+                  },
+                );
+              },
+              backgroundColor: FlutterFlowTheme.of(context).primary,
+              elevation: 6.0,
+              child: Icon(
+                Icons.add,
+                color: Colors.white,
+                size: 24.0,
+              ),
             ),
           ),
         ),
@@ -1348,28 +1351,6 @@ class _HabitsWidgetState extends State<HabitsWidget> {
                                               builder: (context) {
                                                 final habitItem =
                                                     containerHabitsRecordList
-                                                        .sortedList(
-                                                            keyOf: (e) => () {
-                                                                  if (!e
-                                                                      .selectedDays
-                                                                      .contains(dateTimeFormat(
-                                                                          "EEE",
-                                                                          getCurrentTimestamp))) {
-                                                                    return 2;
-                                                                  } else if ((e.completionDate !=
-                                                                          null) &&
-                                                                      (e.completionDate! >=
-                                                                          functions
-                                                                              .startOfToday()!) &&
-                                                                      (e.completionDate! <
-                                                                          functions
-                                                                              .startOfTomorrow()!)) {
-                                                                    return 1;
-                                                                  } else {
-                                                                    return 0;
-                                                                  }
-                                                                }(),
-                                                            desc: false)
                                                         .toList();
 
                                                 return ListView.builder(

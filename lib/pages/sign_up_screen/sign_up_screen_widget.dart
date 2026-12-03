@@ -445,8 +445,13 @@ class _SignUpScreenWidgetState extends State<SignUpScreenWidget> {
                             ),
                             suffixIcon: InkWell(
                               onTap: () async {
-                                safeSetState(() => _model.passwordVisibility =
-                                    !_model.passwordVisibility);
+                                await ffTogglePasswordVisibility(
+                                  _model.passwordFocusNode,
+                                  _model.passwordTextController,
+                                  () => safeSetState(() =>
+                                      _model.passwordVisibility =
+                                          !_model.passwordVisibility),
+                                );
                               },
                               focusNode:
                                   _model.passwordPasswordVisibilityFocusNode
@@ -575,9 +580,13 @@ class _SignUpScreenWidgetState extends State<SignUpScreenWidget> {
                               ),
                               suffixIcon: InkWell(
                                 onTap: () async {
-                                  safeSetState(() =>
-                                      _model.confirmPasswordVisibility =
-                                          !_model.confirmPasswordVisibility);
+                                  await ffTogglePasswordVisibility(
+                                    _model.confirmPasswordFocusNode,
+                                    _model.confirmPasswordTextController,
+                                    () => safeSetState(() =>
+                                        _model.confirmPasswordVisibility =
+                                            !_model.confirmPasswordVisibility),
+                                  );
                                 },
                                 focusNode: _model
                                     .confirmPasswordPasswordVisibilityFocusNode
@@ -647,17 +656,15 @@ class _SignUpScreenWidgetState extends State<SignUpScreenWidget> {
                       await UsersRecord.collection
                           .doc(user.uid)
                           .update(createUsersRecordData(
-                            displayName: _model.nameTextController.text,
+                            name: _model.nameTextController.text,
+                            email: _model.emailTextController.text,
+                            createdAt: getCurrentTimestamp,
                           ));
 
-                      await currentUserReference!.update(createUsersRecordData(
-                        updatedAt: getCurrentTimestamp,
-                        updatedByDevice: 'web',
-                        version: 1,
-                      ));
+                      await authManager.sendEmailVerification();
 
-                      context.goNamedAuth(
-                          HomePageWidget.routeName, context.mounted);
+                      context.pushNamedAuth(
+                          VerifyEmailPageWidget.routeName, context.mounted);
                     },
                     text: 'Sign up',
                     options: FFButtonOptions(

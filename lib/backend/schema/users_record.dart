@@ -96,8 +96,8 @@ class UsersRecord extends FirestoreRecord {
   bool hasPeakEnergyTime() => _peakEnergyTime != null;
 
   // "pomodoroLength" field.
-  String? _pomodoroLength;
-  String get pomodoroLength => _pomodoroLength ?? '';
+  int? _pomodoroLength;
+  int get pomodoroLength => _pomodoroLength ?? 0;
   bool hasPomodoroLength() => _pomodoroLength != null;
 
   void _initializeFields() {
@@ -117,7 +117,7 @@ class UsersRecord extends FirestoreRecord {
     _dailyFocusTime = castToType<double>(snapshotData['dailyFocusTime']);
     _tasksPerDay = castToType<int>(snapshotData['tasksPerDay']);
     _peakEnergyTime = snapshotData['peakEnergyTime'] as String?;
-    _pomodoroLength = snapshotData['pomodoroLength'] as String?;
+    _pomodoroLength = castToType<int>(snapshotData['pomodoroLength']);
   }
 
   static CollectionReference get collection =>
@@ -169,7 +169,7 @@ Map<String, dynamic> createUsersRecordData({
   double? dailyFocusTime,
   int? tasksPerDay,
   String? peakEnergyTime,
-  String? pomodoroLength,
+  int? pomodoroLength,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{

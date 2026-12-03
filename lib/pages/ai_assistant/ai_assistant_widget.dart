@@ -54,7 +54,11 @@ class _AiAssistantWidgetState extends State<AiAssistantWidget> {
         body: SafeArea(
           top: true,
           child: Container(
-            child: custom_widgets.AiAssistantChat(
+            width: double.infinity,
+            height: double.infinity,
+            child: custom_widgets.AIAssistantChat(
+              width: double.infinity,
+              height: double.infinity,
               initialMessage: widget.initialMessage,
             ),
           ),

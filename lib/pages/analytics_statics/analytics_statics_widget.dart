@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_charts.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -600,6 +601,27 @@ class _AnalyticsStaticsWidgetState extends State<AnalyticsStaticsWidget> {
       _model.lastWeekEnergyLogs =
           _model.lastWeekEnergyResult!.toList().cast<EnergyLogsRecord>();
       safeSetState(() {});
+      _model.weeklyFocusSessions = await queryFocusSessionsRecordOnce(
+        queryBuilder: (focusSessionsRecord) => focusSessionsRecord
+            .where(
+              'user_id',
+              isEqualTo: currentUserUid,
+            )
+            .where(
+              'start_time',
+              isGreaterThanOrEqualTo: functions.startOfWeek(),
+            )
+            .where(
+              'start_time',
+              isLessThanOrEqualTo: getCurrentTimestamp,
+            ),
+      );
+      _model.weeklyFocusHours = functions
+          .calculateWeeklyFocusHours(_model.weeklyFocusSessions!.toList());
+      safeSetState(() {});
+      _model.weeklyInsightResult = await actions.generateWeeklyInsight();
+      _model.weeklyInsight = _model.weeklyInsightResult!;
+      safeSetState(() {});
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
@@ -1020,7 +1042,10 @@ class _AnalyticsStaticsWidgetState extends State<AnalyticsStaticsWidget> {
                                       size: 16.0,
                                     ),
                                     label: 'Focus Hours',
-                                    value: '28',
+                                    value: valueOrDefault<String>(
+                                      _model.weeklyFocusHours.toString(),
+                                      '0',
+                                    ),
                                     trend: 'This week',
                                     positive: false,
                                   ),
@@ -1571,7 +1596,7 @@ class _AnalyticsStaticsWidgetState extends State<AnalyticsStaticsWidget> {
                                     ].divide(SizedBox(width: 4.0)),
                                   ),
                                   Text(
-                                    'You\'re most productive on Thursdays! Your energy and task completion both peak mid-week.',
+                                    _model.weeklyInsight,
                                     style: FlutterFlowTheme.of(context)
                                         .bodySmall
                                         .override(
@@ -1591,28 +1616,6 @@ class _AnalyticsStaticsWidgetState extends State<AnalyticsStaticsWidget> {
                                               FlutterFlowTheme.of(context)
                                                   .bodySmall
                                                   .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontStyle,
-                                          lineHeight: 1.4,
-                                        ),
-                                  ),
-                                  Text(
-                                    '💡 Tip: Schedule your most important tasks for Thursday mornings.',
-                                    style: FlutterFlowTheme.of(context)
-                                        .bodySmall
-                                        .override(
-                                          font: GoogleFonts.inter(
-                                            fontWeight: FontWeight.w600,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodySmall
-                                                    .fontStyle,
-                                          ),
-                                          color: Color(0xE6FFFFFF),
-                                          letterSpacing: 0.0,
-                                          fontWeight: FontWeight.w600,
                                           fontStyle:
                                               FlutterFlowTheme.of(context)
                                                   .bodySmall

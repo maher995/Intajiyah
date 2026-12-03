@@ -15,6 +15,11 @@ import '/backend/schema/enums/enums.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/auth/firebase_auth/auth_util.dart';
 
-int minutesToMs(int? minutes) {
-  return (minutes ?? 0) * 60 * 1000;
+bool isDayScheduled(
+  String day,
+  List<String>? selectedDays,
+) {
+  return selectedDays == null ||
+      selectedDays.isEmpty ||
+      selectedDays.contains(day);
 }

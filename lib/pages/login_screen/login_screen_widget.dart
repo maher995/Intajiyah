@@ -320,8 +320,13 @@ class _LoginScreenWidgetState extends State<LoginScreenWidget> {
                             ),
                             suffixIcon: InkWell(
                               onTap: () async {
-                                safeSetState(() => _model.passwordVisibility =
-                                    !_model.passwordVisibility);
+                                await ffTogglePasswordVisibility(
+                                  _model.passwordFocusNode,
+                                  _model.passwordTextController,
+                                  () => safeSetState(() =>
+                                      _model.passwordVisibility =
+                                          !_model.passwordVisibility),
+                                );
                               },
                               focusNode:
                                   _model.passwordPasswordVisibilityFocusNode
@@ -397,6 +402,7 @@ class _LoginScreenWidgetState extends State<LoginScreenWidget> {
                   ),
                   FFButtonWidget(
                     onPressed: () async {
+                      await authManager.refreshUser();
                       GoRouter.of(context).prepareAuthEvent();
 
                       final user = await authManager.signInWithEmail(
@@ -408,8 +414,15 @@ class _LoginScreenWidgetState extends State<LoginScreenWidget> {
                         return;
                       }
 
-                      context.goNamedAuth(
-                          HomePageWidget.routeName, context.mounted);
+                      if (currentUserEmailVerified) {
+                        context.pushNamedAuth(
+                            HomePageWidget.routeName, context.mounted);
+                      } else {
+                        await authManager.sendEmailVerification();
+
+                        context.pushNamedAuth(
+                            VerifyEmailPageWidget.routeName, context.mounted);
+                      }
                     },
                     text: 'Sign In',
                     options: FFButtonOptions(

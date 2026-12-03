@@ -13,11 +13,11 @@ class MobileNamedEditprofilePageModel
 
   String peakEnergyTime = 'Morning';
 
-  String? pomodoroLength = '';
-
   int? tasksPerDay = 5;
 
   String? newPhotoUrl = ' ';
+
+  int? selectedPomodoro;
 
   ///  State fields for stateful widgets in this page.
 
