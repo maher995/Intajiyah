@@ -12,11 +12,11 @@ export '/custom_code/actions/create_habit_with_streak.dart'
 export '/custom_code/actions/delete_habit_with_streak.dart'
     show deleteHabitWithStreak;
 export '/custom_code/actions/get_latest_version.dart' show getLatestVersion;
-export '/custom_code/actions/generate_journal_insight.dart'
-    show generateJournalInsight;
-export '/custom_code/actions/generate_weekly_insight.dart'
-    show generateWeeklyInsight;
 export '/custom_code/actions/get_week_completed_days.dart'
     show getWeekCompletedDays;
 export '/custom_code/actions/toggle_habit_completion.dart'
     show toggleHabitCompletion;
+export '/custom_code/actions/generate_journal_insight.dart'
+    show generateJournalInsight;
+export '/custom_code/actions/generate_weekly_insight.dart'
+    show generateWeeklyInsight;

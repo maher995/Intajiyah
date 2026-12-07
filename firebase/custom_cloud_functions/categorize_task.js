@@ -14,7 +14,7 @@ const PRIORITY_LABELS = {
 };
 
 const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 // Pull the first {...} block out of the model text, even if it adds extra words
 function extractJson(text) {
@@ -48,6 +48,9 @@ exports.categorizeTask = onCall(
         },
       ],
       generationConfig: {
+        thinkingConfig: {
+          thinkingLevel: "MINIMAL",
+        },
         temperature: 0,
         maxOutputTokens: 1024,
         responseMimeType: "application/json",

@@ -379,7 +379,7 @@ class _ResourceCardWidgetState extends State<ResourceCardWidget> {
                                   PDFViewerWidget.routeName,
                                   queryParameters: {
                                     'filePath': serializeParam(
-                                      _model.localPath,
+                                      widget.fileUrl,
                                       ParamType.String,
                                     ),
                                   }.withoutNulls,

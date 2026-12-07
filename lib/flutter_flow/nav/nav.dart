@@ -124,16 +124,6 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
                   page: LibraryWidget(),
                 )),
         FFRoute(
-          name: PDFViewerWidget.routeName,
-          path: PDFViewerWidget.routePath,
-          builder: (context, params) => PDFViewerWidget(
-            filePath: params.getParam(
-              'filePath',
-              ParamType.String,
-            ),
-          ),
-        ),
-        FFRoute(
           name: TasksWidget.routeName,
           path: TasksWidget.routePath,
           builder: (context, params) =>
@@ -237,6 +227,16 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           builder: (context, params) => params.isEmpty
               ? NavBarPage(initialPage: 'HomePage')
               : HomePageWidget(),
+        ),
+        FFRoute(
+          name: PDFViewerWidget.routeName,
+          path: PDFViewerWidget.routePath,
+          builder: (context, params) => PDFViewerWidget(
+            filePath: params.getParam(
+              'filePath',
+              ParamType.String,
+            ),
+          ),
         )
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );

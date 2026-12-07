@@ -7,7 +7,6 @@ export '/pages/intro3/intro3_widget.dart' show Intro3Widget;
 export '/task_completion/task_completion_widget.dart' show TaskCompletionWidget;
 export '/pages/mood_tracking/mood_tracking_widget.dart' show MoodTrackingWidget;
 export '/pages/library/library_widget.dart' show LibraryWidget;
-export '/pages/p_d_f_viewer/p_d_f_viewer_widget.dart' show PDFViewerWidget;
 export '/pages/tasks/tasks_widget.dart' show TasksWidget;
 export '/journal_archive/journal_archive_widget.dart' show JournalArchiveWidget;
 export '/pages/achievements_page/achievements_page_widget.dart'
@@ -32,3 +31,4 @@ export '/pages/habits/habits_widget.dart' show HabitsWidget;
 export '/pages/to_build_a_page/to_build_a_page_widget.dart'
     show ToBuildAPageWidget;
 export '/pages/home_page/home_page_widget.dart' show HomePageWidget;
+export '/pages/p_d_f_viewer/p_d_f_viewer_widget.dart' show PDFViewerWidget;

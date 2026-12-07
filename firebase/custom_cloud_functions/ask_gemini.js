@@ -63,6 +63,11 @@ exports.askGemini = onCall(
               ],
             },
             contents,
+            generationConfig: {
+              thinkingConfig: {
+                thinkingLevel: "LOW",
+              },
+            },
           }),
         },
       );

@@ -4,7 +4,7 @@ const { defineSecret } = require("firebase-functions/params");
 const geminiKey = defineSecret("GEMINI_API_KEY");
 
 const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 exports.transcribeAudio = onCall(
   { secrets: [geminiKey], cors: true, timeoutSeconds: 120, memory: "512MiB" },
@@ -35,7 +35,12 @@ exports.transcribeAudio = onCall(
           ],
         },
       ],
-      generationConfig: { maxOutputTokens: 2048 },
+      generationConfig: {
+        maxOutputTokens: 2048,
+        thinkingConfig: {
+          thinkingLevel: "MINIMAL",
+        },
+      },
     };
 
     const res = await fetch(GEMINI_URL, {

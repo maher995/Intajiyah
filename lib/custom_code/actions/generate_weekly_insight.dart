@@ -104,15 +104,23 @@ Future<String> generateWeeklyInsight() async {
     }
 
     // 4. Load user data
-    final energySnapshot = await FirebaseFirestore.instance
-        .collection('energy_logs')
-        .where('user_id', isEqualTo: uid)
-        .get();
+    final results = await Future.wait([
+      FirebaseFirestore.instance
+          .collection('energy_logs')
+          .where('user_id', isEqualTo: uid)
+          .where('log_date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where('log_date', isLessThan: Timestamp.fromDate(end))
+          .get(),
+      FirebaseFirestore.instance
+          .collection('mood_logs')
+          .where('user_id', isEqualTo: uid)
+          .where('log_date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where('log_date', isLessThan: Timestamp.fromDate(end))
+          .get(),
+    ]);
 
-    final moodSnapshot = await FirebaseFirestore.instance
-        .collection('mood_logs')
-        .where('user_id', isEqualTo: uid)
-        .get();
+    final energySnapshot = results[0];
+    final moodSnapshot = results[1];
 
     // Optional data sources
     final taskSummaries = <String>[];
@@ -288,46 +296,50 @@ Future<String> generateWeeklyInsight() async {
           .where('user_id', isEqualTo: uid)
           .get();
 
-      for (final habit in habits.docs.take(20)) {
-        try {
-          final habitData = habit.data();
+      final habitResults = await Future.wait(
+        habits.docs.take(20).map((habit) async {
+          try {
+            final habitData = habit.data();
+            final name = (habitData['name'] ?? 'Habit').toString();
 
-          final name = (habitData['name'] ?? 'Habit').toString();
+            final logs = await habit.reference.collection('habit_logs').get();
 
-          final logs = await habit.reference.collection('habit_logs').get();
+            final completedDays = <String>{};
 
-          final completedDays = <String>{};
+            for (final log in logs.docs) {
+              final data = log.data();
 
-          for (final log in logs.docs) {
-            final data = log.data();
+              if (data['user_id'] != null && data['user_id'] != uid) {
+                continue;
+              }
 
-            if (data['user_id'] != null && data['user_id'] != uid) {
-              continue;
+              final date = readDate(
+                data['log_date'] ?? data['created_at'],
+              );
+
+              if (!inWeek(date)) {
+                continue;
+              }
+
+              if (data['completed'] == true) {
+                completedDays.add(dayKey(date!));
+              }
             }
 
-            final date = readDate(
-              data['log_date'] ?? data['created_at'],
-            );
-
-            if (!inWeek(date)) {
-              continue;
+            if (completedDays.isNotEmpty) {
+              return '$name: completed on '
+                  '${completedDays.length} day(s).';
             }
 
-            if (data['completed'] == true) {
-              completedDays.add(dayKey(date!));
-            }
+            return null;
+          } catch (error) {
+            debugPrint('Habit logs error: $error');
+            return null;
           }
+        }),
+      );
 
-          if (completedDays.isNotEmpty) {
-            habitSummaries.add(
-              '$name: completed on '
-              '${completedDays.length} day(s).',
-            );
-          }
-        } catch (error) {
-          debugPrint('Habit logs error: $error');
-        }
-      }
+      habitSummaries.addAll(habitResults.whereType<String>());
     } catch (error) {
       debugPrint('Weekly habits error: $error');
     }

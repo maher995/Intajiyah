@@ -9,7 +9,8 @@ exports.generateInsights = onCall(
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "Sign in required");
     }
-    const stats = String(request.data.stats || "").slice(0, 4000);
+
+    const stats = String(request.data?.stats || "").slice(0, 4000);
 
     const prompt =
       "You are a friendly productivity coach. Based on these monthly stats and the " +
@@ -23,7 +24,7 @@ exports.generateInsights = onCall(
       "that is honest about the results.";
 
     const res = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
         method: "POST",
         headers: {
@@ -31,16 +32,34 @@ exports.generateInsights = onCall(
           "x-goog-api-key": GEMINI_API_KEY.value(),
         },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
+          contents: [
+            {
+              parts: [{ text: prompt }],
+            },
+          ],
           generationConfig: {
+            thinkingConfig: {
+              thinkingLevel: "LOW",
+            },
             responseMimeType: "application/json",
             responseSchema: {
               type: "OBJECT",
               properties: {
-                strengths: { type: "ARRAY", items: { type: "STRING" } },
-                improvements: { type: "ARRAY", items: { type: "STRING" } },
-                tone: { type: "STRING", enum: ["great", "needs_work"] },
-                message: { type: "STRING" },
+                strengths: {
+                  type: "ARRAY",
+                  items: { type: "STRING" },
+                },
+                improvements: {
+                  type: "ARRAY",
+                  items: { type: "STRING" },
+                },
+                tone: {
+                  type: "STRING",
+                  enum: ["great", "needs_work"],
+                },
+                message: {
+                  type: "STRING",
+                },
               },
               required: ["strengths", "improvements", "tone", "message"],
             },

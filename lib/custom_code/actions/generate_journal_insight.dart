@@ -89,14 +89,24 @@ Future<String> generateJournalInsight() async {
     }
 
     // 5. Load energy and mood logs
+    final todayStart = DateTime(now.year, now.month, now.day);
+
+    final tomorrowStart = DateTime(now.year, now.month, now.day + 1);
+
     final results = await Future.wait([
       FirebaseFirestore.instance
           .collection('energy_logs')
           .where('user_id', isEqualTo: uid)
+          .where('log_date',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+          .where('log_date', isLessThan: Timestamp.fromDate(tomorrowStart))
           .get(),
       FirebaseFirestore.instance
           .collection('mood_logs')
           .where('user_id', isEqualTo: uid)
+          .where('log_date',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+          .where('log_date', isLessThan: Timestamp.fromDate(tomorrowStart))
           .get(),
     ]);
 
