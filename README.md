@@ -1,4 +1,4 @@
-# Intajiyah
+<img width="3422" height="1348" alt="image" src="https://github.com/user-attachments/assets/3ec14327-5cc5-4f14-a41c-02d3eee4ed22" /># Intajiyah
 
 A Flutter/FlutterFlow productivity app with focus sessions, habits, tasks, journaling, and analytics, backed by Firebase.
 
@@ -45,9 +45,14 @@ This section documents what each team member contributed to the FlutterFlow proj
 
 ### Ahmed
 
-- Added the `ForgotMyPassword` screen, which resets the password through a dynamically generated email link
-- Added the `ChangePassword` screen
+**Password Management & Account Recovery**
 
+- Developed the `ForgotMyPassword` screen to support account recovery.
+- Implemented the password reset workflow using email-based authentication.
+- Integrated dynamically generated password reset links sent to the user's registered email address.
+- Enabled users to recover access to their accounts without requiring their existing password.
+- Developed the `ChangePassword` screen to provide password management within the application.
+- Added dedicated interfaces for password recovery and password management,improving account accessibility and user experience.
 ---
 
 ### Abdulmalik
@@ -64,7 +69,7 @@ This section documents what each team member contributed to the FlutterFlow proj
 | Maher      | Firebase setup, onboarding, main app screens, analytics screens              |
 | Hassan     | Login logic, Signup screen and logic                                         |
 | Mishari    | Dynamic Settings profile data, Edit Profile page                             |
-| Ahmed      | Forgot password flow (email reset link), Change Password screen              |
+| Ahmed      | Password Management (FR-3): Forgot Password, Change Password, email-based account recovery and dynamic password reset links |
 | Abdulmalik | Navbar, page-to-page navigation                                              |
 
 ---
@@ -122,8 +127,18 @@ This section documents what each team member contributed to the FlutterFlow proj
 
 ### Ahmed
 
-**Tasks (voice input), FR-7**
-- Established voice input on the Tasks screen, so the name of a task can be added by speaking instead of typing.
+**Voice Task Creation (Speech-to-Text), FR-7**
+
+- Implemented voice-based task creation on the `Tasks` screen, allowing users to enter task titles by speaking instead of typing.
+- Configured the microphone action flow to start and stop audio recording.
+- Integrated the `prepareAudioForTranscription` custom action to prepare recorded audio for AI processing.
+- Connected the voice input workflow to the `transcribeAudio` Firebase Cloud Function for Gemini-powered speech recognition.
+- Configured Base64 encoding and MIME type handling for audio transmission.
+- Connected the transcription response to the `voiceTaskTest` state variable.
+- Integrated the transcription result with `AddTaskSheet` to automatically populate the task title.
+- Resolved CORS and API connectivity issues during the integration process.
+- Tested voice recognition in both Arabic and English.
+- Verified the complete workflow from audio recording to task title population.
 
 ---
 
@@ -141,7 +156,7 @@ This section documents what each team member contributed to the FlutterFlow proj
 | Maher      | Tasks page (due dates, collapsed cards, title limit), HomePage (dynamic Today's Tasks, priority labels and dot colors, priority sorting) |
 | Hassan     | AI task categorization in AddTaskSheet (Gemini via Firebase Cloud Function), implemented by Maher on Hassan's behalf |
 | Mishari    | Task completion tracking page                                                                                  |
-| Ahmed      | Voice input for adding a task name on the Tasks screen                                                         |
+| Ahmed      | Voice Task Creation (FR-7): audio recording, custom actions, Gemini speech-to-text integration, Firebase Cloud Function, automatic task title population and bilingual testing                                                        |
 | Abdulmalik | Delete Account feature in Settings                                                                             |
 
 ---
@@ -189,8 +204,17 @@ This section documents what each team member contributed to the FlutterFlow proj
 
 ### Ahmed
 
-**Energy level, FR-9**
-- Established the energy level presentation and entry
+**Energy Level Tracking, FR-9**
+
+- Implemented the energy tracking feature, allowing users to record their daily energy levels.
+- Developed the energy level input interface in FlutterFlow.
+- Configured the energy level selection and data submission workflow.
+- Connected energy tracking to the Firestore `energy_logs` collection.
+- Configured energy records with user identification, energy level, logging date, and time of day.
+- Implemented the storage and retrieval of individual user energy records.
+- Connected recorded energy values to the energy level presentation within the application.
+- Enabled users to monitor changes in their energy levels over time.
+- Provided energy tracking data for subsequent productivity analysis and personalized insights.
 
 ---
 
@@ -201,7 +225,7 @@ This section documents what each team member contributed to the FlutterFlow proj
 | Maher      | Focus Timer (Pomodoro, FR-12): configurable work/break durations, automatic switching between focus and break  |
 | Hassan     | Mood tracking feature (mood selection, notes, history list and chart); Smart Task Scheduling (FR-11, shared with Mishari) |
 | Mishari    | Smart Task Scheduling (FR-11, shared with Hassan)                                                              |
-| Ahmed      | Energy level presentation and entry                                                                            |
+| Ahmed      | Energy Tracking (FR-9): energy level input, Firestore integration, data logging, retrieval and energy level visualization                                                                           |
 
 ---
 
@@ -245,8 +269,20 @@ This section documents what each team member contributed to the FlutterFlow proj
 
 ### Ahmed
 
-**Habit Tracking, FR-13**
-- Built habit tracking, where users create, monitor and maintain daily habits.
+**Habit Tracking System, FR-13**
+
+- Implemented the habit tracking system, allowing users to create, manage, and monitor their daily habits.
+- Developed the habit creation workflow with customizable habit names and repetition frequency.
+- Implemented weekday selection to allow users to customize their habit schedules.
+- Integrated habit tracking with the Firestore `habits` collection.
+- Configured habit records using `user_id`, `name`, `frequency`, `created_at`, and `selected_days`.
+- Connected habit records to the authenticated user's account.
+- Configured dynamic habit presentation using the `HabitCard` component.
+- Implemented the habit management menu for accessing habit-related actions.
+- Worked on habit scheduling and completion tracking logic.
+- Troubleshot weekday selection and recurring habit behavior.
+- Provided habit tracking data for productivity analytics and consistency monitoring.
+- Tested and refined the habit tracking workflow in FlutterFlow.
 
 ---
 
@@ -257,7 +293,7 @@ This section documents what each team member contributed to the FlutterFlow proj
 | Maher      | Educational Resources Library (FR-20), Notifications & Reminders (FR-15), supervision of Data Synchronization (FR-22) |
 | Hassan     | Streak System (FR-14)                                                                             |
 | Mishari    | Data Synchronization (FR-22): sync fields and version-based conflict check on `tasks` and `users` |
-| Ahmed      | Habit Tracking (FR-13)                                                                            |
+| Ahmed      | Habit Tracking (FR-13): habit creation, customizable frequency, weekday selection, Firestore integration, dynamic habit cards and habit management |
 
 ---
 
@@ -324,7 +360,17 @@ This section documents what each team member contributed to the FlutterFlow proj
 ### Ahmed
 
 **Analytics Dashboard, FR-18**
-- Built the analytics dashboard with charts for productivity stats, habit completion rates and energy/mood trends.
+
+- Developed the analytics dashboard to provide users with a comprehensive overview of their productivity.
+- Implemented data visualization components within the Analytics Statistics page.
+- Developed charts to visualize productivity performance and task completion trends.
+- Implemented habit consistency charts to display users' commitment to their habits.
+- Developed energy and mood trend visualizations to help users understand their daily performance patterns.
+- Worked on retrieving and processing user-specific productivity data from Firestore.
+- Configured the presentation of productivity statistics and habit completion rates.
+- Organized multiple productivity indicators into a unified analytics interface.
+- Enabled users to monitor their progress and identify changes in their productivity over time.
+- Established the analytics foundation for subsequent AI-powered weekly insights.
 
 ---
 
@@ -335,7 +381,7 @@ This section documents what each team member contributed to the FlutterFlow proj
 | Maher      | Journaling System (FR-17): prompt chips, voice journaling with Gemini transcription, saving to Firebase, Recent Entries (max 3) and full archive page; Monthly AI Report (FR-19): live monthly stats from Firestore, Gemini-generated insights and closing message using journal entries; Home Dashboard Integration; Edit Profile additions (profile picture upload, counter limits, saving profile settings) |
 | Hassan     | AI Personal Assistant (FR-16): chat module with suggestions, Q&A and usage-based insights                      |
 | Mishari    |                                                                                                                |
-| Ahmed      | Analytics Dashboard (FR-18): charts for productivity stats, habit completion rates, energy/mood trends         |
+| Ahmed      | Analytics Dashboard (FR-18): productivity statistics, task completion charts, habit consistency, energy and mood trend visualization         |
 
 ---
 
@@ -374,8 +420,19 @@ This section documents what each team member contributed to the FlutterFlow proj
 
 ### Ahmed
 
-**Journal + Resources + Assistant Integration**
-- Connected journaling, the resource library and the AI assistant into one experience.
+**Journal + Resources + AI Assistant Integration**
+
+- Integrated the Journal, Educational Resources Library, and AI Personal Assistant into a connected user experience.
+- Implemented contextual navigation from the Journal page to the AI Personal Assistant.
+- Configured journal entry content to be passed to the assistant for context-aware interactions.
+- Integrated AI assistance into the Educational Resources Library.
+- Enabled users to send selected book titles to the AI assistant for further discussion and guidance.
+- Configured the `initialMessage` parameter to transfer contextual information between application pages.
+- Implemented action flows connecting the Journal and Library interfaces to the AI assistant.
+- Configured AI interaction buttons within the relevant application interfaces.
+- Worked on dynamic data transfer between pages and the AI chat interface.
+- Tested contextual navigation and information transfer between the integrated modules.
+- Improved the accessibility of AI assistance across multiple application features.
 
 ---
 
@@ -386,4 +443,39 @@ This section documents what each team member contributed to the FlutterFlow proj
 | Maher      | Backend Integration (Task, Energy, Habit and AI modules on the shared Firebase backend); Analytics + Habit + Streak Integration |
 | Hassan     | Auth + Profile + Task Integration; Notifications + Focus + Distraction Integration (shared with Mishari)       |
 | Mishari    | Notifications + Focus + Distraction Integration (shared with Hassan)                                           |
-| Ahmed      | Journal + Resources + Assistant Integration                                                                    |
+| Ahmed      |Journal, Resources and AI Assistant Integration: contextual navigation, dynamic data transfer, AI interaction buttons and custom action flows|
+
+## Further Development and Integration (November – December 2026)
+
+### Ahmed
+
+**AI-Powered Daily Journal Insights**
+
+- Developed the `generateJournalInsight` custom action.
+- Integrated daily energy and mood records from Firebase Firestore.
+- Implemented data aggregation and average calculations for daily user records.
+- Designed contextual AI prompts based on recorded energy and mood levels.
+- Integrated the `askGemini` Cloud Function to generate personalized recommendations.
+- Configured insight generation through the Journal interface.
+- Developed the AI insight card and connected it to the generated response.
+
+**AI-Powered Weekly Insights**
+
+- Developed the `generateWeeklyInsight` custom action.
+- Integrated weekly energy, mood, task, and habit data.
+- Implemented seven-day data filtering and aggregation.
+- Designed AI prompts to identify productivity patterns and provide personalized recommendations.
+- Optimized Firestore queries for weekly data retrieval.
+- Configured the required Firestore composite index.
+- Integrated automatic insight generation within the Analytics Statistics page.
+
+**AI Integration and Feature Improvements**
+
+- Troubleshot contextual data transfer to the `AIAssistantChat` widget.
+- Resolved custom widget naming and import issues.
+- Refined the `initialMessage` parameter configuration.
+- Resolved Journal navigation and Save Entry action issues.
+- Improved AI interaction buttons and insight card designs.
+- Refined energy and mood data normalization for AI analysis.
+- Tested daily and weekly AI insight generation.
+- Evaluated AI response times and identified performance limitations.
