@@ -253,7 +253,14 @@ This section documents what each team member contributed to the FlutterFlow proj
 ### Hassan
 
 **Streak System, FR-14**
-- Built the streak system that tracks consecutive completion days, displays the streak count and rewards achievements.
+- Developed the habit streak tracking system to monitor users' consistency in completing their habits.
+- Implemented consecutive-day streak calculations based on habit completion records.
+- Integrated streak tracking with Firebase Firestore to store and retrieve habit progress.
+- Worked on connecting habit completion actions with streak counters and progress indicators.
+- Refined streak calculations to account for habits with customized weekly schedules.
+- Troubleshot issues related to habit completion states, streak updates, and scheduled days.
+- Conducted functional testing of habit completion and streak behavior in FlutterFlow Test Mode.
+- Verified habit completion records and streak-related data in Firestore during testing.
 
 ---
 
@@ -291,7 +298,7 @@ This section documents what each team member contributed to the FlutterFlow proj
 | Member     | Area of Work                                                                                      |
 |------------|---------------------------------------------------------------------------------------------------|
 | Maher      | Educational Resources Library (FR-20), Notifications & Reminders (FR-15), supervision of Data Synchronization (FR-22) |
-| Hassan     | Streak System (FR-14)                                                                             |
+| Hassan     | Streak System (FR-14): consecutive-day streak calculations, Firestore integration, scheduled habit tracking, completion-state handling, and functional testing                                                                                               |
 | Mishari    | Data Synchronization (FR-22): sync fields and version-based conflict check on `tasks` and `users` |
 | Ahmed      | Habit Tracking (FR-13): habit creation, customizable frequency, weekday selection, Firestore integration, dynamic habit cards and habit management |
 
@@ -350,6 +357,12 @@ This section documents what each team member contributed to the FlutterFlow proj
 
 **AI Personal Assistant, FR-16**
 - Built the AI assistant chat module, which gives productivity suggestions, answers user questions and provides personalized, usage-based insights.
+- Worked on integrating Google Gemini AI with the application.
+- Configured API calls for communication between the application and the Gemini API.
+- Worked on API authentication, request headers, request bodies, and response handling.
+- Troubleshot API connectivity and chat generation issues during integration.
+- Tested API requests and investigated errors affecting AI-generated responses.
+- Worked on improving the integration between the AI assistant interface and the application's backend services.
 
 ---
 
@@ -379,7 +392,7 @@ This section documents what each team member contributed to the FlutterFlow proj
 | Member     | Area of Work                                                                                                   |
 |------------|----------------------------------------------------------------------------------------------------------------|
 | Maher      | Journaling System (FR-17): prompt chips, voice journaling with Gemini transcription, saving to Firebase, Recent Entries (max 3) and full archive page; Monthly AI Report (FR-19): live monthly stats from Firestore, Gemini-generated insights and closing message using journal entries; Home Dashboard Integration; Edit Profile additions (profile picture upload, counter limits, saving profile settings) |
-| Hassan     | AI Personal Assistant (FR-16): chat module with suggestions, Q&A and usage-based insights                      |
+| Hassan     | AI Personal Assistant (FR-16): AI chat module, Google Gemini API integration, request configuration, authentication troubleshooting, and API testing                      |
 | Mishari    |                                                                                                                |
 | Ahmed      | Analytics Dashboard (FR-18): productivity statistics, task completion charts, habit consistency, energy and mood trend visualization         |
 
