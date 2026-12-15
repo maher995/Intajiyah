@@ -8,6 +8,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/form_field_controller.dart';
+import 'dart:async';
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -519,12 +520,61 @@ class _AddTaskSheetWidgetState extends State<AddTaskSheetWidget> {
                         },
                       );
 
+                      TimeOfDay? _datePickedTime;
                       if (_datePickedDate != null) {
+                        _datePickedTime = await showTimePicker(
+                          context: context,
+                          initialTime:
+                              TimeOfDay.fromDateTime(getCurrentTimestamp),
+                          builder: (context, child) {
+                            return wrapInMaterialTimePickerTheme(
+                              context,
+                              child!,
+                              headerBackgroundColor:
+                                  FlutterFlowTheme.of(context).primary,
+                              headerForegroundColor:
+                                  FlutterFlowTheme.of(context).info,
+                              headerTextStyle: FlutterFlowTheme.of(context)
+                                  .headlineLarge
+                                  .override(
+                                    font: GoogleFonts.interTight(
+                                      fontWeight: FontWeight.w600,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .headlineLarge
+                                          .fontStyle,
+                                    ),
+                                    fontSize: 32.0,
+                                    letterSpacing: 0.0,
+                                    fontWeight: FontWeight.w600,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .headlineLarge
+                                        .fontStyle,
+                                  ),
+                              pickerBackgroundColor:
+                                  FlutterFlowTheme.of(context)
+                                      .secondaryBackground,
+                              pickerForegroundColor:
+                                  FlutterFlowTheme.of(context).primaryText,
+                              selectedDateTimeBackgroundColor:
+                                  FlutterFlowTheme.of(context).primary,
+                              selectedDateTimeForegroundColor:
+                                  FlutterFlowTheme.of(context).info,
+                              actionButtonForegroundColor:
+                                  FlutterFlowTheme.of(context).primaryText,
+                              iconSize: 24.0,
+                            );
+                          },
+                        );
+                      }
+
+                      if (_datePickedDate != null && _datePickedTime != null) {
                         safeSetState(() {
                           _model.datePicked = DateTime(
                             _datePickedDate.year,
                             _datePickedDate.month,
                             _datePickedDate.day,
+                            _datePickedTime!.hour,
+                            _datePickedTime.minute,
                           );
                         });
                       } else if (_model.datePicked != null) {
@@ -536,7 +586,7 @@ class _AddTaskSheetWidgetState extends State<AddTaskSheetWidget> {
                       safeSetState(() {});
                     },
                     text: _model.dueDate != null
-                        ? dateTimeFormat("yMMMd", _model.dueDate)
+                        ? dateTimeFormat("MMM d, y • h:mm a", _model.dueDate)
                         : 'Select due date',
                     options: FFButtonOptions(
                       width: MediaQuery.sizeOf(context).width * 0.7,
@@ -600,7 +650,9 @@ class _AddTaskSheetWidgetState extends State<AddTaskSheetWidget> {
                         await tasksRecordReference.set(createTasksRecordData(
                           userId: currentUserUid,
                           title: _model.titleFieldTextController.text,
-                          dueDate: _model.dueDate,
+                          dueDate: _model.dueDate != null
+                              ? _model.dueDate
+                              : functions.startOfToday(),
                           effortLevel:
                               functions.toEffortLevel(_model.effortLevelValue),
                           category:
@@ -617,7 +669,9 @@ class _AddTaskSheetWidgetState extends State<AddTaskSheetWidget> {
                             createTasksRecordData(
                               userId: currentUserUid,
                               title: _model.titleFieldTextController.text,
-                              dueDate: _model.dueDate,
+                              dueDate: _model.dueDate != null
+                                  ? _model.dueDate
+                                  : functions.startOfToday(),
                               effortLevel: functions
                                   .toEffortLevel(_model.effortLevelValue),
                               category: functions
@@ -652,6 +706,31 @@ class _AddTaskSheetWidgetState extends State<AddTaskSheetWidget> {
                             backgroundColor:
                                 FlutterFlowTheme.of(context).secondary,
                           ),
+                        );
+                        unawaited(
+                          () async {
+                            try {
+                              final result = await FirebaseFunctions.instance
+                                  .httpsCallable('planTasksByEnergy')
+                                  .call({
+                                "applySchedule": false,
+                                "tzOffsetMinutes": functions.tzOffsetMinutes(),
+                              });
+                              _model.cloudFunctionlyp =
+                                  PlanTasksByEnergyCloudFunctionCallResponse(
+                                data: result.data,
+                                succeeded: true,
+                                resultAsString: result.data.toString(),
+                                jsonBody: result.data,
+                              );
+                            } on FirebaseFunctionsException catch (error) {
+                              _model.cloudFunctionlyp =
+                                  PlanTasksByEnergyCloudFunctionCallResponse(
+                                errorCode: error.code,
+                                succeeded: false,
+                              );
+                            }
+                          }(),
                         );
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -721,7 +800,9 @@ class _AddTaskSheetWidgetState extends State<AddTaskSheetWidget> {
                                 priority: _model.createdTask?.priority,
                                 effortLevel: _model.createdTask?.effortLevel,
                                 category: _model.createdTask?.category,
-                                dueDate: _model.dueDate,
+                                dueDate: _model.dueDate != null
+                                    ? _model.dueDate
+                                    : functions.startOfToday(),
                                 updatedAt: getCurrentTimestamp,
                                 updatedByDevice: 'web',
                               ),
@@ -732,6 +813,33 @@ class _AddTaskSheetWidgetState extends State<AddTaskSheetWidget> {
                               ),
                             });
                             Navigator.pop(context);
+                            unawaited(
+                              () async {
+                                try {
+                                  final result = await FirebaseFunctions
+                                      .instance
+                                      .httpsCallable('planTasksByEnergy')
+                                      .call({
+                                    "applySchedule": false,
+                                    "tzOffsetMinutes":
+                                        functions.tzOffsetMinutes(),
+                                  });
+                                  _model.cloudFunction =
+                                      PlanTasksByEnergyCloudFunctionCallResponse(
+                                    data: result.data,
+                                    succeeded: true,
+                                    resultAsString: result.data.toString(),
+                                    jsonBody: result.data,
+                                  );
+                                } on FirebaseFunctionsException catch (error) {
+                                  _model.cloudFunction =
+                                      PlanTasksByEnergyCloudFunctionCallResponse(
+                                    errorCode: error.code,
+                                    succeeded: false,
+                                  );
+                                }
+                              }(),
+                            );
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(

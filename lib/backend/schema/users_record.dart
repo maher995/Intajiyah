@@ -100,6 +100,21 @@ class UsersRecord extends FirestoreRecord {
   int get pomodoroLength => _pomodoroLength ?? 0;
   bool hasPomodoroLength() => _pomodoroLength != null;
 
+  // "ai_energy" field.
+  double? _aiEnergy;
+  double get aiEnergy => _aiEnergy ?? 0.0;
+  bool hasAiEnergy() => _aiEnergy != null;
+
+  // "ai_energy_updated_at" field.
+  DateTime? _aiEnergyUpdatedAt;
+  DateTime? get aiEnergyUpdatedAt => _aiEnergyUpdatedAt;
+  bool hasAiEnergyUpdatedAt() => _aiEnergyUpdatedAt != null;
+
+  // "ai_summary" field.
+  String? _aiSummary;
+  String get aiSummary => _aiSummary ?? '';
+  bool hasAiSummary() => _aiSummary != null;
+
   void _initializeFields() {
     _name = snapshotData['name'] as String?;
     _email = snapshotData['email'] as String?;
@@ -118,6 +133,9 @@ class UsersRecord extends FirestoreRecord {
     _tasksPerDay = castToType<int>(snapshotData['tasksPerDay']);
     _peakEnergyTime = snapshotData['peakEnergyTime'] as String?;
     _pomodoroLength = castToType<int>(snapshotData['pomodoroLength']);
+    _aiEnergy = castToType<double>(snapshotData['ai_energy']);
+    _aiEnergyUpdatedAt = snapshotData['ai_energy_updated_at'] as DateTime?;
+    _aiSummary = snapshotData['ai_summary'] as String?;
   }
 
   static CollectionReference get collection =>
@@ -170,6 +188,9 @@ Map<String, dynamic> createUsersRecordData({
   int? tasksPerDay,
   String? peakEnergyTime,
   int? pomodoroLength,
+  double? aiEnergy,
+  DateTime? aiEnergyUpdatedAt,
+  String? aiSummary,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{
@@ -190,6 +211,9 @@ Map<String, dynamic> createUsersRecordData({
       'tasksPerDay': tasksPerDay,
       'peakEnergyTime': peakEnergyTime,
       'pomodoroLength': pomodoroLength,
+      'ai_energy': aiEnergy,
+      'ai_energy_updated_at': aiEnergyUpdatedAt,
+      'ai_summary': aiSummary,
     }.withoutNulls,
   );
 
@@ -217,7 +241,10 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e1?.dailyFocusTime == e2?.dailyFocusTime &&
         e1?.tasksPerDay == e2?.tasksPerDay &&
         e1?.peakEnergyTime == e2?.peakEnergyTime &&
-        e1?.pomodoroLength == e2?.pomodoroLength;
+        e1?.pomodoroLength == e2?.pomodoroLength &&
+        e1?.aiEnergy == e2?.aiEnergy &&
+        e1?.aiEnergyUpdatedAt == e2?.aiEnergyUpdatedAt &&
+        e1?.aiSummary == e2?.aiSummary;
   }
 
   @override
@@ -238,7 +265,10 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e?.dailyFocusTime,
         e?.tasksPerDay,
         e?.peakEnergyTime,
-        e?.pomodoroLength
+        e?.pomodoroLength,
+        e?.aiEnergy,
+        e?.aiEnergyUpdatedAt,
+        e?.aiSummary
       ]);
 
   @override

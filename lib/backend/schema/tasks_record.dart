@@ -91,6 +91,31 @@ class TasksRecord extends FirestoreRecord {
   int get version => _version ?? 0;
   bool hasVersion() => _version != null;
 
+  // "ai_decision" field.
+  String? _aiDecision;
+  String get aiDecision => _aiDecision ?? '';
+  bool hasAiDecision() => _aiDecision != null;
+
+  // "ai_order" field.
+  int? _aiOrder;
+  int get aiOrder => _aiOrder ?? 0;
+  bool hasAiOrder() => _aiOrder != null;
+
+  // "ai_reason" field.
+  String? _aiReason;
+  String get aiReason => _aiReason ?? '';
+  bool hasAiReason() => _aiReason != null;
+
+  // "ai_planned_for" field.
+  DateTime? _aiPlannedFor;
+  DateTime? get aiPlannedFor => _aiPlannedFor;
+  bool hasAiPlannedFor() => _aiPlannedFor != null;
+
+  // "ai_suggested_time" field.
+  DateTime? _aiSuggestedTime;
+  DateTime? get aiSuggestedTime => _aiSuggestedTime;
+  bool hasAiSuggestedTime() => _aiSuggestedTime != null;
+
   void _initializeFields() {
     _userId = snapshotData['user_id'] as String?;
     _title = snapshotData['title'] as String?;
@@ -115,6 +140,11 @@ class TasksRecord extends FirestoreRecord {
     _updatedAt = snapshotData['updated_at'] as DateTime?;
     _updatedByDevice = snapshotData['updated_by_device'] as String?;
     _version = castToType<int>(snapshotData['version']);
+    _aiDecision = snapshotData['ai_decision'] as String?;
+    _aiOrder = castToType<int>(snapshotData['ai_order']);
+    _aiReason = snapshotData['ai_reason'] as String?;
+    _aiPlannedFor = snapshotData['ai_planned_for'] as DateTime?;
+    _aiSuggestedTime = snapshotData['ai_suggested_time'] as DateTime?;
   }
 
   static CollectionReference get collection =>
@@ -165,6 +195,11 @@ Map<String, dynamic> createTasksRecordData({
   DateTime? updatedAt,
   String? updatedByDevice,
   int? version,
+  String? aiDecision,
+  int? aiOrder,
+  String? aiReason,
+  DateTime? aiPlannedFor,
+  DateTime? aiSuggestedTime,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{
@@ -183,6 +218,11 @@ Map<String, dynamic> createTasksRecordData({
       'updated_at': updatedAt,
       'updated_by_device': updatedByDevice,
       'version': version,
+      'ai_decision': aiDecision,
+      'ai_order': aiOrder,
+      'ai_reason': aiReason,
+      'ai_planned_for': aiPlannedFor,
+      'ai_suggested_time': aiSuggestedTime,
     }.withoutNulls,
   );
 
@@ -208,7 +248,12 @@ class TasksRecordDocumentEquality implements Equality<TasksRecord> {
         e1?.subtaskDone == e2?.subtaskDone &&
         e1?.updatedAt == e2?.updatedAt &&
         e1?.updatedByDevice == e2?.updatedByDevice &&
-        e1?.version == e2?.version;
+        e1?.version == e2?.version &&
+        e1?.aiDecision == e2?.aiDecision &&
+        e1?.aiOrder == e2?.aiOrder &&
+        e1?.aiReason == e2?.aiReason &&
+        e1?.aiPlannedFor == e2?.aiPlannedFor &&
+        e1?.aiSuggestedTime == e2?.aiSuggestedTime;
   }
 
   @override
@@ -227,7 +272,12 @@ class TasksRecordDocumentEquality implements Equality<TasksRecord> {
         e?.subtaskDone,
         e?.updatedAt,
         e?.updatedByDevice,
-        e?.version
+        e?.version,
+        e?.aiDecision,
+        e?.aiOrder,
+        e?.aiReason,
+        e?.aiPlannedFor,
+        e?.aiSuggestedTime
       ]);
 
   @override

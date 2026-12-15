@@ -10,6 +10,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'package:cloud_functions/cloud_functions.dart';
+
 Future toggleSubtask(DocumentReference subtaskRef, bool done) async {
   await subtaskRef.update({'is_done': done});
   final taskRef = subtaskRef.parent.parent;
@@ -26,11 +28,19 @@ Future toggleSubtask(DocumentReference subtaskRef, bool done) async {
       'status': 'completed',
       'completed_at': FieldValue.serverTimestamp(),
     });
+    FirebaseFunctions.instance.httpsCallable('planTasksByEnergy').call({
+      'applySchedule': false,
+      'tzOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
+    }).then((_) {}, onError: (_) {});
   } else if (!allDone && current == 'completed') {
     await taskRef.update({
       'status': 'pending',
       'completed_at': FieldValue.delete(),
     });
+    FirebaseFunctions.instance.httpsCallable('planTasksByEnergy').call({
+      'applySchedule': false,
+      'tzOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
+    }).then((_) {}, onError: (_) {});
   }
 }
 // Set your action name, define your arguments and return parameter,

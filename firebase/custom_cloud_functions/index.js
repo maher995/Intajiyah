@@ -9,3 +9,5 @@ const generateInsights = require("./generate_insights.js");
 exports.generateInsights = generateInsights.generateInsights;
 const askGemini = require("./ask_gemini.js");
 exports.askGemini = askGemini.askGemini;
+const planTasksByEnergy = require("./plan_tasks_by_energy.js");
+exports.planTasksByEnergy = planTasksByEnergy.planTasksByEnergy;

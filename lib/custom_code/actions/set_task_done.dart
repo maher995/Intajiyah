@@ -10,6 +10,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'package:cloud_functions/cloud_functions.dart';
+
 Future setTaskDone(DocumentReference taskRef, bool done) async {
   final batch = FirebaseFirestore.instance.batch();
   final subs = await taskRef.collection('subtasks').get();
@@ -21,6 +23,10 @@ Future setTaskDone(DocumentReference taskRef, bool done) async {
     'completed_at': done ? FieldValue.serverTimestamp() : FieldValue.delete(),
   });
   await batch.commit();
+  FirebaseFunctions.instance.httpsCallable('planTasksByEnergy').call({
+    'applySchedule': false,
+    'tzOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
+  }).then((_) {}, onError: (_) {});
 }
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the `</>` button on the right!

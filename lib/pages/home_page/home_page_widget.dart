@@ -1,5 +1,6 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/custom_cloud_functions/custom_cloud_function_response_manager.dart';
 import '/backend/schema/enums/enums.dart';
 import '/components/daily_habit_row_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -8,7 +9,9 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'home_page_model.dart';
@@ -34,6 +37,31 @@ class _HomePageWidgetState extends State<HomePageWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => HomePageModel());
+
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      if (functions.needsReplan(currentUserDocument?.aiEnergyUpdatedAt, 3)!) {
+        try {
+          final result = await FirebaseFunctions.instance
+              .httpsCallable('planTasksByEnergy')
+              .call({
+            "applySchedule": false,
+            "tzOffsetMinutes": functions.tzOffsetMinutes(),
+          });
+          _model.cloudFunction4bn = PlanTasksByEnergyCloudFunctionCallResponse(
+            data: result.data,
+            succeeded: true,
+            resultAsString: result.data.toString(),
+            jsonBody: result.data,
+          );
+        } on FirebaseFunctionsException catch (error) {
+          _model.cloudFunction4bn = PlanTasksByEnergyCloudFunctionCallResponse(
+            errorCode: error.code,
+            succeeded: false,
+          );
+        }
+      }
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -142,7 +170,7 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                         EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 16.0, 0.0),
                     child: SingleChildScrollView(
                       child: Column(
-                        mainAxisSize: MainAxisSize.max,
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Column(
@@ -305,45 +333,53 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                                   alignment:
                                                       AlignmentDirectional(
                                                           0.0, 0.0),
-                                                  child: Text(
-                                                    valueOrDefault<String>(
+                                                  child: AuthUserStreamWidget(
+                                                    builder: (context) => Text(
                                                       formatNumber(
-                                                        containerEnergyLogsRecordList
-                                                            .firstOrNull
-                                                            ?.energyLevelValue,
+                                                        functions.homeEnergyValue(
+                                                            valueOrDefault(
+                                                                currentUserDocument
+                                                                    ?.aiEnergy,
+                                                                0.0),
+                                                            currentUserDocument
+                                                                ?.aiEnergyUpdatedAt,
+                                                            containerEnergyLogsRecordList
+                                                                .elementAtOrNull(
+                                                                    0)
+                                                                ?.energyLevelValue),
                                                         formatType:
                                                             FormatType.percent,
                                                       ),
-                                                      '0.75',
-                                                    ),
-                                                    style: FlutterFlowTheme.of(
-                                                            context)
-                                                        .headlineLarge
-                                                        .override(
-                                                          font: GoogleFonts
-                                                              .interTight(
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .normal,
-                                                            fontStyle:
-                                                                FlutterFlowTheme.of(
+                                                      style:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .headlineLarge
+                                                              .override(
+                                                                font: GoogleFonts
+                                                                    .interTight(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .normal,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .headlineLarge
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryBackground,
+                                                                fontSize: 48.0,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .normal,
+                                                                fontStyle: FlutterFlowTheme.of(
                                                                         context)
                                                                     .headlineLarge
                                                                     .fontStyle,
-                                                          ),
-                                                          color: FlutterFlowTheme
-                                                                  .of(context)
-                                                              .secondaryBackground,
-                                                          fontSize: 48.0,
-                                                          letterSpacing: 0.0,
-                                                          fontWeight:
-                                                              FontWeight.normal,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .headlineLarge
-                                                                  .fontStyle,
-                                                        ),
+                                                              ),
+                                                    ),
                                                   ),
                                                 ),
                                                 StreamBuilder<
@@ -458,19 +494,29 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                               ].divide(SizedBox(width: 12.0)),
                                             ),
                                           ),
-                                          LinearPercentIndicator(
-                                            percent: 0.75,
-                                            lineHeight: 6.0,
-                                            animation: true,
-                                            animateFromLastPercent: true,
-                                            progressColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondaryBackground,
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondaryBackground,
-                                            barRadius: Radius.circular(4.0),
-                                            padding: EdgeInsets.zero,
+                                          AuthUserStreamWidget(
+                                            builder: (context) =>
+                                                LinearPercentIndicator(
+                                              percent: functions.homeEnergyValue(
+                                                  valueOrDefault(
+                                                      currentUserDocument
+                                                          ?.aiEnergy,
+                                                      0.0),
+                                                  currentUserDocument
+                                                      ?.aiEnergyUpdatedAt,
+                                                  containerEnergyLogsRecordList
+                                                      .elementAtOrNull(0)
+                                                      ?.energyLevelValue)!,
+                                              lineHeight: 8.0,
+                                              animation: true,
+                                              animateFromLastPercent: true,
+                                              progressColor: Color(0xFFFFD900),
+                                              backgroundColor:
+                                                  FlutterFlowTheme.of(context)
+                                                      .secondaryBackground,
+                                              barRadius: Radius.circular(4.0),
+                                              padding: EdgeInsets.zero,
+                                            ),
                                           ),
                                         ].divide(SizedBox(height: 8.0)),
                                       ),
@@ -478,64 +524,6 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                   ),
                                 );
                               },
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                16.0, 0.0, 16.0, 0.0),
-                            child: InkWell(
-                              splashColor: Colors.transparent,
-                              focusColor: Colors.transparent,
-                              hoverColor: Colors.transparent,
-                              highlightColor: Colors.transparent,
-                              onTap: () async {
-                                context.pushNamed(AiAssistantWidget.routeName);
-                              },
-                              child: Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFFDDD6FE),
-                                  borderRadius: BorderRadius.circular(12.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsets.all(14.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    children: [
-                                      Icon(
-                                        Icons.auto_awesome,
-                                        color: Color(0xFF5B21B6),
-                                        size: 20.0,
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          'You\'re at peak energy! Start a high-focus task now.',
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight: FontWeight.normal,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color: Color(0xFF5B21B6),
-                                                fontSize: 14.0,
-                                                letterSpacing: 0.0,
-                                                fontWeight: FontWeight.normal,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                        ),
-                                      ),
-                                    ].divide(SizedBox(width: 12.0)),
-                                  ),
-                                ),
-                              ),
                             ),
                           ),
                           Column(
@@ -571,21 +559,96 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                   ),
                                   FFButtonWidget(
                                     onPressed: () async {
-                                      await homePageTasksRecordList
-                                          .firstOrNull!.reference
-                                          .update(createTasksRecordData(
-                                        dueDate: functions.suggestSmartSchedule(
-                                            valueOrDefault<String>(
-                                              homePageTasksRecordList
-                                                  .firstOrNull?.priority?.name,
-                                              'high',
+                                      try {
+                                        final result = await FirebaseFunctions
+                                            .instance
+                                            .httpsCallable('planTasksByEnergy')
+                                            .call({
+                                          "applySchedule": true,
+                                          "tzOffsetMinutes":
+                                              functions.tzOffsetMinutes(),
+                                        });
+                                        _model.planResult =
+                                            PlanTasksByEnergyCloudFunctionCallResponse(
+                                          data: result.data,
+                                          succeeded: true,
+                                          resultAsString:
+                                              result.data.toString(),
+                                          jsonBody: result.data,
+                                        );
+                                      } on FirebaseFunctionsException catch (error) {
+                                        _model.planResult =
+                                            PlanTasksByEnergyCloudFunctionCallResponse(
+                                          errorCode: error.code,
+                                          succeeded: false,
+                                        );
+                                      }
+
+                                      if (_model.planResult!.succeeded!) {
+                                        if (getJsonField(
+                                          _model.planResult!.jsonBody,
+                                          r'''$.planned''',
+                                        )) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Smart schedule updated',
+                                                style: TextStyle(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .primaryText,
+                                                ),
+                                              ),
+                                              duration:
+                                                  Duration(milliseconds: 4000),
+                                              backgroundColor:
+                                                  FlutterFlowTheme.of(context)
+                                                      .secondary,
                                             ),
-                                            valueOrDefault(
-                                                currentUserDocument
-                                                    ?.peakEnergyTime,
-                                                ''),
-                                            30),
-                                      ));
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Log your energy in Journal first',
+                                                style: TextStyle(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .primaryText,
+                                                ),
+                                              ),
+                                              duration:
+                                                  Duration(milliseconds: 4000),
+                                              backgroundColor:
+                                                  FlutterFlowTheme.of(context)
+                                                      .secondary,
+                                            ),
+                                          );
+                                        }
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Couldn\'t update the schedule. Please try again.',
+                                              style: TextStyle(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .primaryText,
+                                              ),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                            backgroundColor:
+                                                FlutterFlowTheme.of(context)
+                                                    .secondary,
+                                          ),
+                                        );
+                                      }
+
+                                      safeSetState(() {});
                                     },
                                     text: 'Smart Schedule',
                                     options: FFButtonOptions(
@@ -664,21 +727,20 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                   Builder(
                                     builder: (context) {
                                       final taskItem = functions
-                                          .todayTasks(functions
-                                              .sortTasksByPriority(
-                                                  homePageTasksRecordList
-                                                      .toList(),
-                                                  3)
-                                              .toList())
+                                          .energyPlannedTasks(
+                                              homePageTasksRecordList.toList(),
+                                              5)
                                           .toList();
 
-                                      return ListView.builder(
+                                      return ListView.separated(
                                         padding: EdgeInsets.zero,
                                         shrinkWrap: true,
                                         scrollDirection: Axis.vertical,
                                         physics:
                                             const NeverScrollableScrollPhysics(),
                                         itemCount: taskItem.length,
+                                        separatorBuilder: (_, __) =>
+                                            SizedBox(height: 8.0),
                                         itemBuilder: (context, taskItemIndex) {
                                           final taskItemItem =
                                               taskItem[taskItemIndex];
@@ -724,10 +786,15 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                                             MainAxisSize.max,
                                                         children: [
                                                           Icon(
-                                                            Icons
-                                                                .radio_button_unchecked,
-                                                            color: Color(
-                                                                0xFFCBD5E1),
+                                                            Icons.check_circle,
+                                                            color: functions.isCompleted(
+                                                                    taskItemItem
+                                                                        .status)!
+                                                                ? FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .primary
+                                                                : Color(
+                                                                    0xFFCBD5E1),
                                                             size: 22.0,
                                                           ),
                                                           Column(
@@ -1020,7 +1087,7 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                                 listViewHabitsRecordList
                                                     .toList();
 
-                                            return ListView.builder(
+                                            return ListView.separated(
                                               padding: EdgeInsets.zero,
                                               primary: false,
                                               shrinkWrap: true,
@@ -1028,31 +1095,38 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                               physics:
                                                   const NeverScrollableScrollPhysics(),
                                               itemCount: habitItem.length,
+                                              separatorBuilder: (_, __) =>
+                                                  SizedBox(height: 8.0),
                                               itemBuilder:
                                                   (context, habitItemIndex) {
                                                 final habitItemItem =
                                                     habitItem[habitItemIndex];
-                                                return wrapWithModel(
-                                                  model: _model
-                                                      .dailyHabitRowModels1
-                                                      .getModel(
-                                                    habitItemIndex.toString(),
-                                                    habitItemIndex,
-                                                  ),
-                                                  updateCallback: () =>
-                                                      safeSetState(() {}),
-                                                  child: DailyHabitRowWidget(
-                                                    key: Key(
-                                                      'Key2g8_${habitItemIndex.toString()}',
+                                                return Padding(
+                                                  padding: EdgeInsetsDirectional
+                                                      .fromSTEB(
+                                                          15.0, 0.0, 15.0, 0.0),
+                                                  child: wrapWithModel(
+                                                    model: _model
+                                                        .dailyHabitRowModels1
+                                                        .getModel(
+                                                      habitItemIndex.toString(),
+                                                      habitItemIndex,
                                                     ),
-                                                    habitRef:
-                                                        habitItemItem.reference,
-                                                    title: habitItemItem.name,
-                                                    completed: false,
-                                                    showRow: !functions
-                                                        .isHabitCompletedToday(
-                                                            habitItemItem
-                                                                .completionDate),
+                                                    updateCallback: () =>
+                                                        safeSetState(() {}),
+                                                    child: DailyHabitRowWidget(
+                                                      key: Key(
+                                                        'Key2g8_${habitItemIndex.toString()}',
+                                                      ),
+                                                      habitRef: habitItemItem
+                                                          .reference,
+                                                      title: habitItemItem.name,
+                                                      completed: false,
+                                                      showRow: !functions
+                                                          .isHabitCompletedToday(
+                                                              habitItemItem
+                                                                  .completionDate),
+                                                    ),
                                                   ),
                                                 );
                                               },
@@ -1160,7 +1234,7 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                                 listViewHabitsRecordList
                                                     .toList();
 
-                                            return ListView.builder(
+                                            return ListView.separated(
                                               padding: EdgeInsets.zero,
                                               primary: false,
                                               shrinkWrap: true,
@@ -1168,27 +1242,34 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                               physics:
                                                   const NeverScrollableScrollPhysics(),
                                               itemCount: listItem.length,
+                                              separatorBuilder: (_, __) =>
+                                                  SizedBox(height: 8.0),
                                               itemBuilder:
                                                   (context, listItemIndex) {
                                                 final listItemItem =
                                                     listItem[listItemIndex];
-                                                return wrapWithModel(
-                                                  model: _model
-                                                      .dailyHabitRowModels2
-                                                      .getModel(
-                                                    listItemIndex.toString(),
-                                                    listItemIndex,
-                                                  ),
-                                                  updateCallback: () =>
-                                                      safeSetState(() {}),
-                                                  child: DailyHabitRowWidget(
-                                                    key: Key(
-                                                      'Keydq9_${listItemIndex.toString()}',
+                                                return Padding(
+                                                  padding: EdgeInsetsDirectional
+                                                      .fromSTEB(
+                                                          15.0, 0.0, 15.0, 0.0),
+                                                  child: wrapWithModel(
+                                                    model: _model
+                                                        .dailyHabitRowModels2
+                                                        .getModel(
+                                                      listItemIndex.toString(),
+                                                      listItemIndex,
                                                     ),
-                                                    habitRef:
-                                                        listItemItem.reference,
-                                                    title: listItemItem.name,
-                                                    completed: true,
+                                                    updateCallback: () =>
+                                                        safeSetState(() {}),
+                                                    child: DailyHabitRowWidget(
+                                                      key: Key(
+                                                        'Keydq9_${listItemIndex.toString()}',
+                                                      ),
+                                                      habitRef: listItemItem
+                                                          .reference,
+                                                      title: listItemItem.name,
+                                                      completed: true,
+                                                    ),
                                                   ),
                                                 );
                                               },
@@ -1200,7 +1281,7 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                                   );
                                 },
                               ),
-                            ].divide(SizedBox(height: 12.0)),
+                            ].divide(SizedBox(height: 8.0)),
                           ),
                           Column(
                             mainAxisSize: MainAxisSize.max,
@@ -1404,7 +1485,7 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                         ]
                             .divide(SizedBox(height: 16.0))
                             .addToStart(SizedBox(height: 20.0))
-                            .addToEnd(SizedBox(height: 24.0)),
+                            .addToEnd(SizedBox(height: 120.0)),
                       ),
                     ),
                   ),

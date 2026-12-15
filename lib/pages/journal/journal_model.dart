@@ -1,3 +1,4 @@
+import '/backend/backend.dart';
 import '/backend/custom_cloud_functions/custom_cloud_function_response_manager.dart';
 import '/components/mood_button_widget.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -19,8 +20,12 @@ class JournalModel extends FlutterFlowModel<JournalWidget> {
 
   String aiInsight = 'Analyzing your productivity...';
 
+  bool todayLogged = false;
+
   ///  State fields for stateful widgets in this page.
 
+  // Stores action output result for [Firestore Query - Query a collection] action in Journal widget.
+  EnergyLogsRecord? todayLog;
   // State field(s) for ChoiceChips widget.
   FormFieldController<List<String>>? choiceChipsValueController;
   String? get choiceChipsValue =>
@@ -55,6 +60,8 @@ class JournalModel extends FlutterFlowModel<JournalWidget> {
   String? journalInsightResult;
   // Stores action output result for [Firestore Query - Query a collection] action in Button widget.
   int? completedTodayCount;
+  // Stores action output result for [Cloud Function - planTasksByEnergy] action in Button widget.
+  PlanTasksByEnergyCloudFunctionCallResponse? cloudFunctionnpq;
 
   @override
   void initState(BuildContext context) {

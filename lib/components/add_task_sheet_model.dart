@@ -36,8 +36,12 @@ class AddTaskSheetModel extends FlutterFlowModel<AddTaskSheetWidget> {
   CategorizeTaskCloudFunctionCallResponse? aiResult;
   // Stores action output result for [Backend Call - Create Document] action in SaveButton widget.
   TasksRecord? createdTask;
+  // Stores action output result for [Cloud Function - planTasksByEnergy] action in SaveButton widget.
+  PlanTasksByEnergyCloudFunctionCallResponse? cloudFunctionlyp;
   // Stores action output result for [Custom Action - getLatestVersion] action in SaveEditButton widget.
   int? latestVersion;
+  // Stores action output result for [Cloud Function - planTasksByEnergy] action in SaveEditButton widget.
+  PlanTasksByEnergyCloudFunctionCallResponse? cloudFunction;
 
   @override
   void initState(BuildContext context) {}

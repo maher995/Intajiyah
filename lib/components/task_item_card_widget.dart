@@ -439,7 +439,10 @@ class _TaskItemCardWidgetState extends State<TaskItemCardWidget> {
                           padding: EdgeInsetsDirectional.fromSTEB(
                               10.0, 0.0, 0.0, 0.0),
                           child: Text(
-                            dateTimeFormat("yMMMd", widget.task!.dueDate!),
+                            valueOrDefault<String>(
+                              functions.dueDateText(widget.task?.dueDate),
+                              'Dec 7, 2026 · 4:30 PM.',
+                            ),
                             style: FlutterFlowTheme.of(context)
                                 .bodyMedium
                                 .override(

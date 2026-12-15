@@ -18,6 +18,7 @@ import '/index.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:record/record.dart';
@@ -614,6 +615,27 @@ class _JournalWidgetState extends State<JournalWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => JournalModel());
+
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      _model.todayLog = await queryEnergyLogsRecordOnce(
+        queryBuilder: (energyLogsRecord) => energyLogsRecord
+            .where(
+              'user_id',
+              isEqualTo: currentUserUid,
+            )
+            .where(
+              'log_date',
+              isGreaterThanOrEqualTo: functions.startOfToday(),
+            )
+            .orderBy('log_date', descending: true),
+        singleRecord: true,
+      ).then((s) => s.firstOrNull);
+      if (functions.hasEnergyLog(_model.todayLog)) {
+        _model.todayLogged = true;
+        safeSetState(() {});
+      }
+    });
 
     _model.textController ??= TextEditingController();
     _model.textFieldFocusNode ??= FocusNode();
@@ -1664,7 +1686,7 @@ class _JournalWidgetState extends State<JournalWidget> {
                                                   CrossAxisAlignment.stretch,
                                               children: [
                                                 Text(
-                                                  'Current Energy Level',
+                                                  'How is your energy today?',
                                                   textAlign: TextAlign.center,
                                                   style: FlutterFlowTheme.of(
                                                           context)
@@ -2426,73 +2448,125 @@ class _JournalWidgetState extends State<JournalWidget> {
                                       ),
                                       FFButtonWidget(
                                         onPressed: () async {
-                                          _model.completedTodayCount =
-                                              await queryTasksRecordCount(
-                                            queryBuilder: (tasksRecord) =>
-                                                tasksRecord
-                                                    .where(
-                                                      'user_id',
-                                                      isEqualTo: currentUserUid,
-                                                    )
-                                                    .where(
-                                                      'status',
-                                                      isEqualTo: TaskStatus
-                                                          .completed
-                                                          .serialize(),
-                                                    )
-                                                    .where(
-                                                      'completed_at',
-                                                      isGreaterThanOrEqualTo:
-                                                          functions
-                                                              .startOfToday(),
-                                                    )
-                                                    .where(
-                                                      'completed_at',
-                                                      isLessThan: functions
-                                                          .startOfTomorrow(),
-                                                    ),
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Saved',
-                                                style: TextStyle(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
+                                          if (_model.todayLogged == true) {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  'You already logged your energy today',
+                                                  style: TextStyle(
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .primaryText,
+                                                  ),
                                                 ),
+                                                duration: Duration(
+                                                    milliseconds: 4000),
+                                                backgroundColor:
+                                                    FlutterFlowTheme.of(context)
+                                                        .secondary,
                                               ),
-                                              duration:
-                                                  Duration(milliseconds: 4000),
-                                              backgroundColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondary,
-                                            ),
-                                          );
+                                            );
+                                          } else {
+                                            _model.completedTodayCount =
+                                                await queryTasksRecordCount(
+                                              queryBuilder: (tasksRecord) =>
+                                                  tasksRecord
+                                                      .where(
+                                                        'user_id',
+                                                        isEqualTo:
+                                                            currentUserUid,
+                                                      )
+                                                      .where(
+                                                        'status',
+                                                        isEqualTo: TaskStatus
+                                                            .completed
+                                                            .serialize(),
+                                                      )
+                                                      .where(
+                                                        'completed_at',
+                                                        isGreaterThanOrEqualTo:
+                                                            functions
+                                                                .startOfToday(),
+                                                      )
+                                                      .where(
+                                                        'completed_at',
+                                                        isLessThan: functions
+                                                            .startOfTomorrow(),
+                                                      ),
+                                            );
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  'Saved',
+                                                  style: TextStyle(
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .primaryText,
+                                                  ),
+                                                ),
+                                                duration: Duration(
+                                                    milliseconds: 4000),
+                                                backgroundColor:
+                                                    FlutterFlowTheme.of(context)
+                                                        .secondary,
+                                              ),
+                                            );
 
-                                          await EnergyLogsRecord.collection
-                                              .doc()
-                                              .set(createEnergyLogsRecordData(
-                                                userId: currentUserUid,
-                                                logDate: getCurrentTimestamp,
-                                                energyLevelValue:
-                                                    _model.sliderValue,
-                                                completedTasksCount:
-                                                    _model.completedTodayCount,
-                                              ));
+                                            await EnergyLogsRecord.collection
+                                                .doc()
+                                                .set(createEnergyLogsRecordData(
+                                                  userId: currentUserUid,
+                                                  logDate: getCurrentTimestamp,
+                                                  energyLevelValue:
+                                                      _model.sliderValue,
+                                                  completedTasksCount: _model
+                                                      .completedTodayCount,
+                                                ));
 
-                                          await MoodLogsRecord.collection
-                                              .doc()
-                                              .set(createMoodLogsRecordData(
-                                                userId: currentUserUid,
-                                                mood: _model.selectedMood,
-                                                logDate: getCurrentTimestamp,
-                                              ));
+                                            await MoodLogsRecord.collection
+                                                .doc()
+                                                .set(createMoodLogsRecordData(
+                                                  userId: currentUserUid,
+                                                  mood: _model.selectedMood,
+                                                  logDate: getCurrentTimestamp,
+                                                ));
+                                            _model.todayLogged = true;
+                                            safeSetState(() {});
+                                            try {
+                                              final result =
+                                                  await FirebaseFunctions
+                                                      .instance
+                                                      .httpsCallable(
+                                                          'planTasksByEnergy')
+                                                      .call({
+                                                "applySchedule": false,
+                                                "tzOffsetMinutes":
+                                                    functions.tzOffsetMinutes(),
+                                              });
+                                              _model.cloudFunctionnpq =
+                                                  PlanTasksByEnergyCloudFunctionCallResponse(
+                                                data: result.data,
+                                                succeeded: true,
+                                                resultAsString:
+                                                    result.data.toString(),
+                                                jsonBody: result.data,
+                                              );
+                                            } on FirebaseFunctionsException catch (error) {
+                                              _model.cloudFunctionnpq =
+                                                  PlanTasksByEnergyCloudFunctionCallResponse(
+                                                errorCode: error.code,
+                                                succeeded: false,
+                                              );
+                                            }
+                                          }
 
                                           safeSetState(() {});
                                         },
-                                        text: 'Save Energy Log',
+                                        text: _model.todayLogged
+                                            ? 'Logged today ✓'
+                                            : 'Save Energy Log',
                                         options: FFButtonOptions(
                                           height: 50.0,
                                           padding:
